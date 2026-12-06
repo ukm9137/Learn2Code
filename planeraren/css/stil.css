@@ -125,6 +125,12 @@ tr.flagga-röd { background: #fff5f5; }
 .markor.neutral { color: var(--gra); }
 .brodtext { white-space: pre-line; margin: 6px 0 0; }
 summary { cursor: pointer; }
+
+.steg li { margin: 8px 0; }
+.forklaring dt { font-weight: 700; margin-top: 14px; }
+.forklaring dd { margin: 4px 0 0 0; }
+.forklaring ul { list-style: none; padding: 0; }
+.forklaring li { margin: 4px 0; }
 pre { overflow: auto; max-height: 400px; font-size: .8rem; }
 
 @media (max-width: 600px) {
