@@ -28,7 +28,10 @@ export const MONSTER = [
 ];
 
 /** Filer som inte granskas (genererade, eller beskriver själva reglerna). */
-const UNDANTAG = new Set(['package-lock.json']);
+// PlaneraKunskap/vendor/anthropic.mjs är Anthropics SDK paketerad till en fil (genererad av
+// PlaneraKunskap/bygg-sdk.sh). Den innehåller en mall i GUID-form som SDK:n slumpar fram
+// id:n ur. Mallen ser ut som en GUID men är ingen uppgift.
+const UNDANTAG = new Set(['package-lock.json', 'PlaneraKunskap/vendor/anthropic.mjs']);
 
 /** Läser egna förbjudna ord. Tomma rader och rader som börjar med # hoppas över. */
 export function lasForbjudnaOrd(fil = ORDFIL) {
