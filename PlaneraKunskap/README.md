@@ -24,7 +24,7 @@ Quiz och AI använder Claude från Anthropic och kräver en egen API-nyckel:
 
 Nyckeln sparas bara i din webbläsare och följer inte med när du exporterar. Använd planeraren bara på en dator som du själv använder. Den som kommer åt webbläsaren kommer också åt nyckeln.
 
-Ett quiz eller en AI-fråga kostar oftast någon eller några kronor, beroende på hur mycket material uppgiften har.
+Planeraren använder Claude Haiku 5.5, den billigaste modellen. Ett quiz kostar ungefär en fjärdedels cent och en AI-fråga ännu mindre, så några dollar i krediter räcker mycket länge. Claude Pro-abonnemanget går inte att använda här: API:t har ett eget konto och egna krediter i Console.
 
 ## För den som vill ändra i koden
 

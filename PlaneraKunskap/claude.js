@@ -13,7 +13,9 @@ import Anthropic, {
 } from "./vendor/anthropic.mjs";
 import { data } from "./data.js";
 
-const MODELL = "claude-opus-5-5";
+// Claude Haiku 5.5 är den billigaste modellen (ungefär 0,10 / 0,50 dollar per miljon tokens in/ut)
+// och räcker gott för sammanfattningar, quiz och att plocka ut läxor.
+const MODELL = "claude-haiku-5-5";
 
 export function harNyckel() {
     return data.installningar.apiNyckel.trim() !== "";
@@ -40,12 +42,9 @@ export async function fragaClaude({ system, messages, effort = "low", format }) 
     const outputConfig = { effort: effort };
     if (format) outputConfig.format = { type: "json_schema", schema: format };
 
-    const svar = await klient().beta.messages.create({
+    const svar = await klient().messages.create({
         model: MODELL,
         max_tokens: 16000,
-        // Om modellen avböjer en fråga får en annan modell försöka i samma anrop
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
         output_config: outputConfig,
         system: system,
         messages: messages
