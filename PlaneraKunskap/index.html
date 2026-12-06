@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Provplanerare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>📚 Provplanerare</h1>
+        <nav>
+            <button class="flik aktiv" data-vy="veckan">🗓️ Veckan</button>
+            <button class="flik" data-vy="lagg-till">➕ Lägg till</button>
+            <button class="flik" data-vy="ai">🤖 AI</button>
+        </nav>
+    </header>
+
+    <!-- ========== VECKAN ========== -->
+    <main id="veckan" class="vy">
+        <div class="verktyg">
+            <button id="kopieraVeckan">📋 Kopiera veckans underlag</button>
+            <button id="exportera">💾 Exportera</button>
+            <label class="knapp">📂 Importera
+                <input id="importera" type="file" accept=".json" hidden>
+            </label>
+        </div>
+        <div id="portalKort"></div>
+        <div id="veckolista"></div>
+        <details class="kort" id="senareKort">
+            <summary>Senare och tidigare uppgifter</summary>
+            <div id="ovrigaLista"></div>
+        </details>
+    </main>
+
+    <!-- ========== LÄGG TILL ========== -->
+    <main id="lagg-till" class="vy" hidden>
+        <section class="kort">
+            <h2>Snabbast: bokmärket</h2>
+            <p class="tips">Med bokmärket <b>Kunskapsporten-insamlaren</b> hämtas arbetsgång och
+                veckoplanering på en gång. Kör det i portalen, tryck <b>Kopiera</b> och tryck sedan
+                <b>Ctrl+V</b> här i planeraren. <a href="bokmarke.html" target="_blank">Installera bokmärket</a></p>
+        </section>
+
+        <section class="kort">
+            <h2>1. Klistra in från portalen</h2>
+            <p class="tips">Öppna läxan eller provet i Kunskapsportalen. Tryck <b>Ctrl+A</b> och
+                sedan <b>Ctrl+C</b>. Klicka i rutan nedan och tryck <b>Ctrl+V</b>.</p>
+            <div id="klistraRuta" class="klistra-ruta" contenteditable="true"
+                 data-platshallare="Klistra in här…"></div>
+        </section>
+
+        <section class="kort">
+            <h2>2. Kontrollera och spara</h2>
+            <input type="hidden" id="redigeraId">
+            <div class="rad">
+                <label>Typ
+                    <select id="typ">
+                        <option value="läxa">Läxa</option>
+                        <option value="prov">Prov</option>
+                    </select>
+                </label>
+                <label>Ämne
+                    <input id="amne" type="text" placeholder="t.ex. Matte" list="amnen">
+                    <datalist id="amnen"></datalist>
+                </label>
+                <label>Datum
+                    <input id="datum" type="date">
+                </label>
+            </div>
+            <label>Titel
+                <input id="titel" type="text" placeholder="t.ex. Bråk och procent">
+            </label>
+            <label>Länk till uppgiften i portalen (valfritt)
+                <input id="kallUrl" type="url" placeholder="https://portal.kunskapsskolan.se/…">
+            </label>
+            <label>Beskrivning och material
+                <textarea id="beskrivning" rows="8"></textarea>
+            </label>
+            <div id="provFalt" hidden>
+                <label>Områden som ingår (ett per rad)
+                    <textarea id="omraden" rows="4" placeholder="Bråk&#10;Procent"></textarea>
+                </label>
+            </div>
+            <h3>Länkar</h3>
+            <p class="tips">En webbsida kan inte själv hämta andra sajter. Öppna länken,
+                kopiera texten och klistra in den under länken om AI:n ska använda den.</p>
+            <ul id="lankLista" class="lank-lista"></ul>
+            <div class="rad">
+                <input id="nyLank" type="url" placeholder="https://…">
+                <button id="laggTillLank">Lägg till länk</button>
+            </div>
+            <div class="rad knapprad">
+                <button id="sparaUppgift" class="stor">💾 Spara</button>
+                <button id="rensaFormular" class="sekundar">Rensa</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== AI ========== -->
+    <main id="ai" class="vy" hidden>
+        <section class="kort">
+            <label>Vad vill du ha hjälp med?
+                <select id="aiUppgift"></select>
+            </label>
+            <div class="snabbknappar">
+                <button data-fraga="sammanfatta">📝 Sammanfatta</button>
+                <button data-fraga="enklare">💡 Förklara enklare</button>
+                <button data-fraga="flashcards">🃏 Gör flashcards</button>
+                <button data-fraga="forhor">🎤 Förhör mig</button>
+                <button data-fraga="redo">✅ Är jag redo?</button>
+            </div>
+            <div id="chatt" class="chatt"></div>
+            <div class="rad">
+                <textarea id="chattText" rows="2" placeholder="Skriv en fråga…"></textarea>
+                <button id="skicka">Skicka</button>
+            </div>
+            <button id="nyChatt" class="sekundar">Börja om samtalet</button>
+        </section>
+
+        <details class="kort" id="installningar">
+            <summary>⚙️ Inställningar för AI</summary>
+            <p class="tips">AI-delen använder Claude från Anthropic. Du behöver en egen API-nyckel
+                från <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.
+                Sätt en låg utgiftsgräns där. Nyckeln sparas bara i den här webbläsaren.</p>
+            <label>API-nyckel
+                <input id="apiNyckel" type="password" placeholder="sk-ant-…" autocomplete="off">
+            </label>
+            <div class="rad knapprad">
+                <button id="sparaNyckel">Spara nyckel</button>
+                <button id="testaAnslutning" class="sekundar">Testa anslutningen</button>
+                <button id="raderaNyckel" class="sekundar">Ta bort nyckel</button>
+            </div>
+            <p id="anslutningsStatus"></p>
+        </details>
+    </main>
+
+    <!-- Quiz visas ovanpå allt annat -->
+    <dialog id="quizDialog">
+        <div id="quizInnehall"></div>
+    </dialog>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

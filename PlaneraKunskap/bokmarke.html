@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Installera bokmärket</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>🔖 Kunskapsporten-insamlaren</h1>
+
+    <section class="kort">
+        <p>Bokmärket läser din arbetsgång (förra, denna och nästa vecka), veckoplaneringen, målen och
+            bedömningarna i Kunskapsporten. Det bara <b>läser</b> och byter vecka och flik i loggboken.
+            Inget skickas någonstans: resultatet hamnar i urklippet eller i en fil som du själv laddar ner.</p>
+    </section>
+
+    <section class="kort">
+        <h2>1. Installera</h2>
+        <p>Visa bokmärkesfältet med <b>Ctrl+Shift+B</b>. Dra sedan den här knappen dit:</p>
+        <p><a id="bokmarke" class="knapp dra-knapp" href="#">📥 Hämta loggbok</a></p>
+        <p class="tips" id="bokmarkeInfo">Laddar…</p>
+        <details>
+            <summary>Om det inte går att dra</summary>
+            <p class="tips">Högerklicka på bokmärkesfältet → <b>Lägg till sida</b>. Skriv namnet
+                <i>Hämta loggbok</i> och klistra in texten nedan som webbadress.</p>
+            <textarea id="bokmarkeText" rows="4" readonly></textarea>
+            <button id="kopieraBokmarke" type="button">Kopiera</button>
+        </details>
+        <p class="tips">Har du en äldre version av bokmärket? Ta bort den och dra in den nya.</p>
+    </section>
+
+    <section class="kort">
+        <h2>2. Använd</h2>
+        <ol>
+            <li>Logga in i Kunskapsporten och klicka på bokmärket.</li>
+            <li>Vänta tills rutan nere till höger säger <b>Klart!</b> Rör inte sidan under tiden.</li>
+            <li>Tryck <b>Kopiera</b> och sedan <b>Öppna planeraren</b>.</li>
+            <li>Tryck <b>Ctrl+V</b> i planeraren.</li>
+        </ol>
+        <p><a href="./">← Till planeraren</a></p>
+    </section>
+
+    <script>
+        // Bokmärket byggs av den komprimerade koden i bokmarke/insamlare.min.js.
+        // "%" och "#" måste kodas, annars tolkar webbläsaren dem som en del av adressen.
+        fetch("bokmarke/insamlare.min.js", { cache: "no-cache" })
+            .then(function (svar) { return svar.text(); })
+            .then(function (kod) {
+                const url = "javascript:" + kod.trim().replace(/%/g, "%25").replace(/#/g, "%23");
+                document.getElementById("bokmarke").href = url;
+                document.getElementById("bokmarkeText").value = url;
+                document.getElementById("bokmarkeInfo").textContent =
+                    "Bokmärket är " + url.length + " tecken långt.";
+            })
+            .catch(function () {
+                document.getElementById("bokmarkeInfo").textContent =
+                    "Kunde inte ladda bokmärket. Öppna sidan via webbadressen, inte som fil.";
+            });
+
+        document.getElementById("bokmarke").onclick = function (e) {
+            e.preventDefault();
+            alert("Dra knappen till bokmärkesfältet i stället för att klicka på den.");
+        };
+
+        document.getElementById("kopieraBokmarke").onclick = function () {
+            const ruta = document.getElementById("bokmarkeText");
+            ruta.select();
+            navigator.clipboard.writeText(ruta.value);
+        };
+    </script>
+</body>
+</html>

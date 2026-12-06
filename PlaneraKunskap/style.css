@@ -1,0 +1,460 @@
+/* ===== Färger och grundstil ===== */
+:root {
+    --bla: #2f6fb5;
+    --bla-mork: #245a94;
+    --gron: #3aa55d;
+    --rod: #b03030;
+    --gra: #5a6b7d;
+    --linje: #e3e9f0;
+    --bakgrund: #eef4fb;
+    --prov: #fff4e5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* Saker med attributet hidden ska alltid vara dolda */
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bakgrund);
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+    color: #1d2b3a;
+}
+
+/* ===== Sidhuvud och flikar ===== */
+header {
+    position: sticky;
+    top: 0;
+    background: var(--bakgrund);
+    padding: 12px 0 8px;
+    z-index: 10;
+}
+
+h1 {
+    text-align: center;
+    margin: 0 0 10px;
+}
+
+nav {
+    display: flex;
+    gap: 6px;
+}
+
+.flik {
+    flex: 1;
+    background: white;
+    color: var(--bla);
+    border: 2px solid var(--bla);
+}
+
+.flik.aktiv,
+.flik:hover {
+    background: var(--bla);
+    color: white;
+}
+
+/* ===== Kort ===== */
+.kort {
+    background: white;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.kort.prov {
+    background: var(--prov);
+    border-left: 6px solid #e8912d;
+}
+
+.kort.laxa {
+    border-left: 6px solid var(--bla);
+}
+
+.kort h3 {
+    margin: 6px 0 8px;
+}
+
+.kort-topp {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 14px;
+}
+
+.etikett {
+    font-weight: bold;
+}
+
+.amne {
+    background: var(--linje);
+    border-radius: 10px;
+    padding: 2px 8px;
+}
+
+.kort-datum {
+    margin-left: auto;
+    color: var(--gra);
+}
+
+.kort.portal {
+    border-left: 6px solid var(--gron);
+}
+
+.kort.portal h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.dra-knapp {
+    font-size: 18px;
+    padding: 12px 20px;
+    text-decoration: none;
+    cursor: grab;
+}
+
+ol li {
+    margin: 6px 0;
+}
+
+.dagrubrik {
+    font-size: 17px;
+    margin: 20px 0 8px;
+    color: var(--bla-mork);
+}
+
+.tom {
+    text-align: center;
+}
+
+details {
+    margin: 6px 0;
+}
+
+summary {
+    cursor: pointer;
+    padding: 4px 0;
+    font-weight: bold;
+}
+
+.beskrivning {
+    white-space: pre-wrap;
+    background: #f7f9fc;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 6px;
+    max-height: 300px;
+    overflow-y: auto;
+    font-size: 14px;
+}
+
+.lankar,
+.lank-lista {
+    padding-left: 18px;
+}
+
+.lankar li,
+.lank-lista li {
+    margin: 6px 0;
+    word-break: break-all;
+}
+
+/* ===== Formulär ===== */
+label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+input,
+select,
+textarea {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 1px solid #b8c6d6;
+    border-radius: 6px;
+    background: white;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    display: inline;
+    width: auto;
+    margin: 0 6px 0 0;
+}
+
+.rad {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.rad > label,
+.rad > input,
+.rad > textarea {
+    flex: 1;
+    margin-top: 0;
+}
+
+.knapprad {
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.logg-rad input[type="number"] {
+    flex: 0 0 80px;
+}
+
+.logg-rad select {
+    flex: 0 0 80px;
+    margin-top: 0;
+}
+
+.klistra-ruta {
+    min-height: 90px;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 2px dashed #b8c6d6;
+    border-radius: 8px;
+    padding: 10px;
+    white-space: pre-wrap;
+    font-size: 14px;
+}
+
+.klistra-ruta:empty::before {
+    content: attr(data-platshallare);
+    color: var(--gra);
+}
+
+.tips {
+    font-size: 14px;
+    color: var(--gra);
+}
+
+/* ===== Knappar ===== */
+button,
+.knapp {
+    display: inline-block;
+    padding: 8px 14px;
+    font-size: 15px;
+    border: none;
+    border-radius: 6px;
+    background: var(--bla);
+    color: white;
+    cursor: pointer;
+    margin: 0;
+}
+
+button:hover,
+.knapp:hover {
+    background: var(--bla-mork);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+button.sekundar {
+    background: var(--linje);
+    color: #1d2b3a;
+}
+
+button.sekundar:hover {
+    background: #cfd9e4;
+}
+
+button.stor {
+    padding: 12px 24px;
+    font-size: 17px;
+}
+
+button.ta-bort {
+    background: none;
+    color: var(--rod);
+    padding: 0 6px;
+}
+
+.verktyg {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 6px 0 4px;
+}
+
+/* ===== Checklista och förlopp ===== */
+.kryss {
+    display: flex;
+    align-items: flex-start;
+    margin: 4px 0;
+    cursor: pointer;
+}
+
+.kryss.klar span {
+    text-decoration: line-through;
+    color: #8a99a8;
+}
+
+.kryss.idag span {
+    font-weight: bold;
+}
+
+.checklista {
+    margin: 8px 0;
+}
+
+.progress {
+    background: var(--linje);
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.progress div {
+    background: var(--gron);
+    height: 100%;
+    transition: width 0.3s;
+}
+
+/* ===== AI-chatt ===== */
+.snabbknappar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.chatt {
+    background: #f7f9fc;
+    border-radius: 8px;
+    padding: 10px;
+    min-height: 200px;
+    max-height: 55vh;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.bubbla {
+    white-space: pre-wrap;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin: 6px 0;
+    max-width: 90%;
+    line-height: 1.4;
+}
+
+.bubbla.elev {
+    background: var(--bla);
+    color: white;
+    margin-left: auto;
+}
+
+.bubbla.ai {
+    background: white;
+    border: 1px solid var(--linje);
+}
+
+.bubbla.info {
+    color: var(--gra);
+    font-style: italic;
+}
+
+.bubbla.fel {
+    background: #fdecec;
+    color: var(--rod);
+}
+
+.bubbla.vantar {
+    color: var(--gra);
+    animation: blinka 1.2s infinite;
+}
+
+@keyframes blinka {
+    50% { opacity: 0.4; }
+}
+
+#nyChatt {
+    margin-top: 8px;
+}
+
+/* ===== Quiz ===== */
+dialog {
+    border: none;
+    border-radius: 12px;
+    padding: 20px;
+    width: min(700px, 95vw);
+    max-height: 90vh;
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.3);
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+fieldset {
+    border: 1px solid var(--linje);
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+fieldset.ratt {
+    border-color: var(--gron);
+    background: #effaf2;
+}
+
+fieldset.fel {
+    border-color: var(--rod);
+    background: #fdf3f3;
+}
+
+legend {
+    font-weight: bold;
+    padding: 0 4px;
+}
+
+.alternativ {
+    display: flex;
+    align-items: flex-start;
+    margin: 6px 0;
+    cursor: pointer;
+}
+
+.ratt-svar {
+    font-weight: bold;
+    color: #22753c;
+}
+
+.forklaring {
+    font-size: 14px;
+    margin: 6px 0 0;
+}
+
+.quiz-resultat {
+    font-weight: bold;
+    font-size: 17px;
+}
+
+/* ===== Smal skärm ===== */
+@media (max-width: 520px) {
+    .rad {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .logg-rad input[type="number"],
+    .logg-rad select {
+        flex: none;
+    }
+}
