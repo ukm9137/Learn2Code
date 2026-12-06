@@ -1,0 +1,5 @@
+# Diagnosdata och exempel-HTML från portalen – committas aldrig
+data/
+
+# Node
+node_modules/

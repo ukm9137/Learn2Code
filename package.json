@@ -1,0 +1,14 @@
+{
+  "name": "kunskapsporten-planeraren",
+  "private": true,
+  "type": "module",
+  "description": "Veckoplanerare för Kunskapsportens loggbok. Testerna körs bara i Codespaces; sidan i planeraren/ behöver inga beroenden.",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "integritet": "node verktyg/integritetskontroll.js",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}
