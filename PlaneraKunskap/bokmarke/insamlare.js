@@ -3,13 +3,15 @@
  * -------------------------
  * Körs i Kunskapsporten (som Snippet i DevTools eller som bokmärke).
  * Skriptet LÄSER bara. Det klickar enbart på knapparna för att byta vecka
- * och byter flik i loggboken. Inget skickas någonstans: resultatet hamnar
- * i urklippet eller i en fil som du själv laddar ner.
+ * och byter flik i loggboken. Inget skickas till någon server: resultatet lämnas
+ * bara till planeraren i samma webbläsare, i urklippet eller i en fil som du
+ * själv laddar ner.
  */
 (async () => {
   'use strict';
   const VERSION = 1;
   const PLANERAREN = 'https://ukm9137.github.io/Learn2Code/PlaneraKunskap/';
+  const PLANERAREN_URSPRUNG = new URL(PLANERAREN).origin;
   const T = Object.assign({ tyst: 800, max: 8000, poll: 100 }, window.ksTider || {});
 
   const vila = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -186,19 +188,55 @@
   });
   window.ksData = data;
 
+  const storlek = `${Math.round(data.length / 1024)} kB`;
+
+  /* Skicka direkt till planeraren: öppna den i en ny flik och lämna över datan
+     med postMessage när planeraren säger att den är redo. Bara planerarens
+     adress kan ta emot datan. */
+  const skicka = () => {
+    const fonster = window.open(PLANERAREN, '_blank');
+    if (!fonster) {
+      status('Planeraren kunde inte öppnas (popup-blockerare?). Använd "Kopiera" eller "Ladda ner fil".');
+      return;
+    }
+    status('Öppnar planeraren …');
+    let klart = false;
+    const lyssna = (e) => {
+      if (e.origin !== PLANERAREN_URSPRUNG) return;
+      if (e.data === 'ks-planerare-redo') {
+        fonster.postMessage(data, PLANERAREN_URSPRUNG);
+      } else if (e.data === 'ks-planerare-mottaget') {
+        klart = true;
+        window.removeEventListener('message', lyssna);
+        status('Klart! Planeraren har tagit emot loggboken. Du kan stänga den här rutan.');
+      }
+    };
+    window.addEventListener('message', lyssna);
+    setTimeout(() => {
+      if (!klart) status('Planeraren svarade inte. Använd "Kopiera" eller "Ladda ner fil" i stället.');
+    }, 30000);
+  };
+
   const kopiera = async () => {
+    let orsak = '';
     try {
       await navigator.clipboard.writeText(data);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = data;
-      ruta.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand && document.execCommand('copy');
-      ta.remove();
-      if (!ok) { status('Kunde inte kopiera. Använd "Ladda ner fil" i stället.'); return; }
+      status(`Kopierat (${storlek})! Öppna planeraren och tryck Ctrl+V.`);
+      return;
+    } catch (e) {
+      orsak = (e && (e.name || e.message)) || String(e);
+      console.warn('[Insamlare] Urklipp nekades:', e);
     }
-    status('Kopierat! Öppna planeraren och klistra in (Ctrl+V).');
+    // Reservmetod för webbläsare som inte tillåter navigator.clipboard
+    const ta = document.createElement('textarea');
+    ta.value = data;
+    ruta.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    if (ok) status(`Kopierat (${storlek})! Öppna planeraren och tryck Ctrl+V.`);
+    else status(`Kunde inte kopiera (${orsak}). Använd "Skicka till planeraren" eller "Ladda ner fil".`);
   };
 
   const laddaNer = () => {
@@ -211,12 +249,12 @@
     status('Filen är nedladdad. Släpp den i planeraren.');
   };
 
-  status(`Klart! ${sidor.length} delar lästa${fel.length ? `, ${fel.length} problem (se konsolen)` : ''}.`);
+  status(`Klart! ${sidor.length} delar lästa (${storlek})${fel.length ? `, ${fel.length} problem (se konsolen)` : ''}. Tryck "Skicka till planeraren".`);
   if (fel.length) console.warn('[Insamlare] Problem:', fel);
   console.log('[Insamlare] Klart. Skriv copy(ksData) om knapparna inte fungerar.');
+  knapp('Skicka till planeraren', skicka);
   knapp('Kopiera', kopiera);
   knapp('Ladda ner fil', laddaNer);
-  knapp('Öppna planeraren', () => window.open(PLANERAREN, '_blank', 'noopener'));
   knapp('Stäng', () => ruta.remove());
   window.dispatchEvent(new CustomEvent('ks-insamling-klar'));
 })();

@@ -304,10 +304,33 @@ function ritaPortalKort() {
 function taEmotInsamling(text) {
     const insamling = tolkaInsamling(text);
     if (!insamling) return false;
-    importeraInsamling(insamling);
+    try {
+        importeraInsamling(insamling);
+    } catch (fel) {
+        alert("Loggboken kunde inte sparas i webbläsaren (" + fel.name + "). Försök igen eller ta bort gamla uppgifter.");
+        return true;
+    }
     visaVy("veckan");
     window.scrollTo(0, 0);
     return true;
+}
+
+// Bokmärkets knapp "Skicka till planeraren" öppnar planeraren i en ny flik.
+// Planeraren säger "redo" till portalfliken och tar emot loggboken därifrån.
+// Bara meddelanden från Kunskapsportens adress tas emot.
+const PORTALENS_URSPRUNG = "https://portal.kunskapsskolan.se";
+if (window.opener) {
+    window.addEventListener("message", function (e) {
+        if (e.origin !== PORTALENS_URSPRUNG || typeof e.data !== "string") return;
+        if (taEmotInsamling(e.data) && e.source) {
+            e.source.postMessage("ks-planerare-mottaget", e.origin);
+        }
+    });
+    try {
+        window.opener.postMessage("ks-planerare-redo", PORTALENS_URSPRUNG);
+    } catch {
+        // Planeraren öppnades inte från portalen
+    }
 }
 
 // Ctrl+V var som helst på sidan (utom i textfält)
