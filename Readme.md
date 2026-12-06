@@ -6,3 +6,7 @@ Be copilot om nya uppgifter eller be den ändra koden. Försök fundera ut hur k
 
 När du är nöjd säg åt copilot att spara ändringarna genom att skriva *commit and push to main".
 
+
+## Kunskapsporten-planeraren
+
+Se [planeraren/README.md](planeraren/README.md).

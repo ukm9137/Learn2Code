@@ -1,0 +1,133 @@
+:root {
+  --bla: #2a6f97;
+  --bla-ljus: #e8f1f7;
+  --text: #1f2933;
+  --gra: #616e7c;
+  --kant: #d9e2ec;
+  --bra: #2f855a;
+  --obs: #c05621;
+  --gul: #f6e05e;
+  --bakgrund: #f5f7fa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bakgrund);
+}
+
+header, main { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 24px; }
+h1 { margin: 0 0 4px; color: var(--bla); }
+h2 { margin-top: 0; font-size: 1.25rem; }
+h3 { font-size: 1.05rem; margin: 1.2em 0 .4em; }
+.ingress { color: var(--gra); margin-top: 0; }
+a { color: var(--bla); }
+
+.kort {
+  background: #fff;
+  border: 1px solid var(--kant);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 16px 0;
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 10px;
+  border: 2px dashed var(--kant);
+  border-radius: 8px;
+}
+textarea:focus { border-color: var(--bla); outline: none; }
+
+button, .knapp {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--bla);
+  background: var(--bla-ljus);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button.primar { background: var(--bla); color: #fff; }
+button.lank { border: none; background: none; color: var(--bla); text-decoration: underline; padding: 0; }
+button:focus-visible, .knapp:focus-visible { outline: 3px solid var(--gul); }
+
+.knapprad { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.ok { color: var(--bra); font-weight: 600; }
+.fel { color: var(--obs); font-weight: 600; }
+.liten { font-size: .88rem; color: var(--gra); }
+.tom { color: var(--gra); font-style: italic; }
+.dold { position: absolute; left: -9999px; }
+
+kbd {
+  border: 1px solid var(--kant);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 5px;
+  background: #fff;
+  font-size: .9em;
+}
+code { background: var(--bla-ljus); padding: 1px 4px; border-radius: 4px; word-break: break-all; }
+
+.varningar { color: var(--obs); }
+.varningar:empty { display: none; }
+
+.flikar { display: flex; gap: 6px; flex-wrap: wrap; }
+.flikar button.vald { background: var(--bla); color: #fff; }
+
+.lista { padding-left: 1.1em; }
+.lista > li { margin: 8px 0; }
+.lankar a { margin-right: 12px; }
+
+.etikett {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--bla-ljus);
+  font-size: .82rem;
+  color: var(--text);
+}
+.etikett.obs { background: #feebc8; }
+
+.vp h3 { display: flex; gap: 12px; align-items: baseline; }
+.procent { color: var(--bla); font-weight: 700; }
+.framsteg { list-style: none; padding: 0; margin: 0; }
+.framsteg li { display: grid; grid-template-columns: 11em 1fr 4.5em; gap: 10px; align-items: center; margin: 4px 0; }
+progress { width: 100%; height: 14px; accent-color: var(--bra); }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--kant); vertical-align: top; }
+th { font-size: .9rem; color: var(--gra); }
+tr.flagga-gul { background: #fffbea; }
+tr.flagga-röd { background: #fff5f5; }
+.flagga { display: inline-block; padding: 0 6px; margin-right: 6px; border-radius: 4px; font-size: .8rem; text-transform: capitalize; }
+.flagga.gul { background: var(--gul); }
+.flagga.röd { background: #feb2b2; }
+.flagga.grön { background: #c6f6d5; }
+
+.bedomningar { list-style: none; padding: 0; margin: 0; }
+.bedomningar > li { border-left: 5px solid var(--kant); padding: 8px 12px; margin: 10px 0; background: #fbfcfd; border-radius: 0 8px 8px 0; }
+.bedomningar > li.signal-bra { border-left-color: var(--bra); }
+.bedomningar > li.signal-obs { border-left-color: var(--obs); }
+.bedomningar .rad { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.datum { color: var(--gra); font-variant-numeric: tabular-nums; }
+.markor { font-size: .82rem; font-weight: 600; }
+.markor.bra { color: var(--bra); }
+.markor.obs { color: var(--obs); }
+.markor.neutral { color: var(--gra); }
+.brodtext { white-space: pre-line; margin: 6px 0 0; }
+summary { cursor: pointer; }
+pre { overflow: auto; max-height: 400px; font-size: .8rem; }
+
+@media (max-width: 600px) {
+  .framsteg li { grid-template-columns: 1fr 4.5em; }
+  .framsteg progress { grid-column: 1 / -1; }
+}

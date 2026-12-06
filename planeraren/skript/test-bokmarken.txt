@@ -1,0 +1,4 @@
+javascript:alert(document.title)
+javascript:alert(document.links.length+' länkar')
+javascript:alert(typeof Blazor==='object'?'Blazor finns – insamlaren kan köras':'Blazor saknas')
+javascript:navigator.clipboard.writeText(document.body.innerText.slice(0,2000)).then(()=>alert('Kopierat')).catch(e=>alert('Urklipp spärrat: '+e))

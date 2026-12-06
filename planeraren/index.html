@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kunskapsporten-planeraren</title>
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <header>
+    <h1>Min veckoplanerare</h1>
+    <p class="ingress">Samlar veckans uppgifter, dina mål och lärarnas återkoppling på ett ställe.</p>
+  </header>
+
+  <main>
+    <section id="inlasning" class="kort">
+      <h2>1. Hämta från Kunskapsporten</h2>
+      <ol>
+        <li>Öppna <strong>Kunskapsporten</strong> och logga in.</li>
+        <li>Kör insamlaren (Snippet eller bokmärke). <a href="installera.html">Så installerar du den</a>.</li>
+        <li>Tryck <strong>Kopiera</strong> i rutan som dyker upp och kom tillbaka hit.</li>
+      </ol>
+
+      <h2>2. Klistra in här</h2>
+      <label for="indata" class="dold">Data från insamlaren</label>
+      <textarea id="indata" rows="4" placeholder="Klistra in här (Ctrl+V) …"></textarea>
+      <div class="knapprad">
+        <button id="lasIn" type="button" class="primar">Läs in</button>
+        <label class="knapp">Välj fil … <input id="fil" type="file" accept=".json,.html,.txt,application/json,text/html" hidden></label>
+        <span id="meddelande" role="status"></span>
+      </div>
+      <p class="liten">Du kan också släppa en nedladdad fil var som helst på sidan. Allt sparas bara i den här webbläsaren.</p>
+    </section>
+
+    <section id="resultat" hidden>
+      <div class="kort sammanfattning">
+        <p id="hamtad"></p>
+        <ul id="varningar" class="varningar"></ul>
+        <button id="rensa" type="button" class="lank">Ta bort sparad data</button>
+      </div>
+
+      <div class="kort">
+        <h2>Veckans arbetsgång</h2>
+        <div class="flikar" id="veckoflikar" role="tablist"></div>
+        <div id="vecka"></div>
+      </div>
+
+      <div class="kort">
+        <h2>Veckoplanering</h2>
+        <div id="veckoplanering"></div>
+      </div>
+
+      <div class="kort">
+        <h2>Mina mål</h2>
+        <div id="mal"></div>
+      </div>
+
+      <div class="kort">
+        <h2>Senaste återkoppling</h2>
+        <div id="bedomningar"></div>
+      </div>
+
+      <details class="kort">
+        <summary>Visa tolkad data (för felsökning)</summary>
+        <pre id="ra"></pre>
+      </details>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
