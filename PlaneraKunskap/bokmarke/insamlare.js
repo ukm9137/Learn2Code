@@ -13,7 +13,7 @@
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v8'; // bokmärkets version, visas i rutan
+  const BOKMARKE = 'v9'; // bokmärkets version, visas i rutan
   const SAJT = 'https://ukm9137.github.io';
   const PLANERAREN = `${SAJT}/Learn2Code/PlaneraKunskap/`;
   const GAMLA = `${SAJT}/Learn2Code/planeraren/`;
@@ -114,14 +114,14 @@
 
   /* ---------- Rensa HTML: ta bort skript, bilder och de flesta attribut ---------- */
   const TILLATNA = /^(class|id|href|role|type|value|checked|colspan|rowspan|title|aria-label|data-)/;
-  const rensa = (el) => {
+  const rensa = (el, bort = '') => {
     const k = el.cloneNode(true);
     // Kryssrutornas läge finns som egenskap, inte alltid som attribut.
     const original = el.querySelectorAll('input');
     k.querySelectorAll('input').forEach((inp, i) => {
       if (original[i] && original[i].checked) inp.setAttribute('checked', '');
     });
-    k.querySelectorAll('script,style,svg,img,iframe,noscript,video,audio,canvas,.avatar-wrapper,.toggle-button')
+    k.querySelectorAll('script,style,svg,img,iframe,noscript,video,audio,canvas,.avatar-wrapper,.toggle-button' + bort)
       .forEach((e) => e.remove());
     [k, ...k.querySelectorAll('*')].forEach((e) =>
       [...e.attributes].forEach((a) => { if (!TILLATNA.test(a.name)) e.removeAttribute(a.name); }));
@@ -231,9 +231,11 @@
   /* Skicka direkt till en planerare: öppna den i en ny flik och lämna över datan
      med postMessage när den säger att den är redo. Bara den fliken på planerarens
      adress kan ta emot datan. */
+  const oppnade = [];
   const skicka = (adress) => () => {
     const fonster = window.open(adress, '_blank');
     if (!fonster) return status('Fliken blockerades. Använd Ladda ner.');
+    oppnade.push(fonster);
     status('Skickar …');
     let klart = false;
     const lyssna = (e) => {
@@ -251,6 +253,34 @@
       if (!klart) status('Planeraren svarade inte. Använd Ladda ner.');
     }, 30000);
   };
+
+  /* Planeraren kan be om text från uppgiftssidor i portalen (📥 Hämta material).
+     Bara från flikar bokmärket själv öppnat, bara portalens egna sidor, högst 5 åt gången. */
+  const hamtaSida = async (u) => {
+    const s = new URL(u);
+    if (s.origin !== location.origin) return;
+    window.Blazor.navigateTo(s.pathname + s.search);
+    await vantaPa(() => location.pathname === s.pathname);
+    await vantaTyst();
+    const omr = () => $('.portal-column-9') || $('main') || document.body;
+    if (text(omr()).length < 200) await vantaTyst();
+    return { url: u, html: rensa(omr(), ',nav,header,footer') };
+  };
+  let ko = Promise.resolve();
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (e.origin !== SAJT || !oppnade.includes(e.source) || !d || d.typ !== 'ks-hamta') return;
+    e.source.postMessage({ typ: 'ks-hamtar' }, SAJT);
+    ko = ko.then(async () => {
+      const sidor = [];
+      for (const u of [].concat(d.lankar).slice(0, 5)) {
+        status(`Hämtar material ${sidor.length + 1} …`);
+        try { const s = await hamtaSida(u); if (s) sidor.push(s); } catch { /* hoppa över */ }
+      }
+      e.source.postMessage({ typ: 'ks-material', sidor }, SAJT);
+      status(`Klart! Material från ${sidor.length} av ${[].concat(d.lankar).slice(0, 5).length} sidor skickat.`);
+    });
+  });
 
   const kopiera = async () => {
     try {

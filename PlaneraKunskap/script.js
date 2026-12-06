@@ -8,6 +8,7 @@ import {
 import { initKlistra } from "./klistra.js";
 import { oppnaQuiz } from "./quiz.js";
 import { initAI, valjUppgift } from "./ai.js";
+import { kanHamta, hamtaMaterial } from "./material.js";
 import { tolkaInsamling, arInsamling, importeraInsamling, plockaUtUppgifter, sidnamn } from "./portal.js";
 import { felText } from "./claude.js";
 
@@ -164,6 +165,23 @@ function ritaKort(u) {
     const quizText = "🧠 Quiz" + (senaste ? " (senast " + senaste.ratt + "/" + senaste.antal + ")" : "");
     knappar.appendChild(knapp(quizText, function () { oppnaQuiz(u); }));
     knappar.appendChild(knapp("💬 Plugghjälp", function () { valjUppgift(u.id); visaVy("ai"); }));
+    if (kanHamta(u)) {
+        const hamta = knapp("📥 Hämta material", async function () {
+            hamta.disabled = true;
+            hamta.textContent = "📥 Hämtar …";
+            try {
+                const r = await hamtaMaterial(u);
+                alert(r.hamtade > 0
+                    ? "Hämtade text från " + r.hamtade + " av " + r.fragade + " sidor i portalen."
+                    : "Hittade ingen text på sidorna. Öppna länken och klistra in texten själv.");
+            } catch (fel) {
+                alert(fel.message);
+            }
+            ritaVeckan();
+        }, "sekundar");
+        hamta.title = "Läs uppgiftens sidor i portalen, så får quiz och plugghjälp mer att gå på";
+        knappar.appendChild(hamta);
+    }
     knappar.appendChild(knapp("✏️ Ändra", function () { redigera(u); }, "sekundar"));
     knappar.appendChild(knapp("🗑️", function () {
         if (confirm("Ta bort \"" + u.titel + "\"?")) {
@@ -332,6 +350,12 @@ if (window.opener) {
         // Planeraren öppnades inte från portalen
     }
 }
+
+// Quizet ber om att få öppna en uppgift i formuläret när materialet inte räcker
+document.addEventListener("redigera-uppgift", function (e) {
+    const u = hittaUppgift(e.detail);
+    if (u) redigera(u);
+});
 
 // Ctrl+V var som helst på sidan (utom i textfält)
 document.addEventListener("paste", function (e) {
