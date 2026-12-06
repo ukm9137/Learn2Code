@@ -46,8 +46,10 @@ function lasIn(text) {
     $('indata').value = '';
     valdVecka = null;
     visa();
+    return true;
   } catch (e) {
     meddela(e.message, true);
+    return false;
   }
 }
 
@@ -174,3 +176,15 @@ function visaBedomningar() {
 /* ---------- Start ---------- */
 modell = hamtaModell();
 visa();
+
+/* ---------- Ta emot från bokmärket ----------
+   Bokmärket öppnar planeraren och skickar loggboken med postMessage.
+   Bara meddelanden från Kunskapsporten tas emot. */
+const PORTALEN = 'https://portal.kunskapsskolan.se';
+if (window.opener) {
+  window.addEventListener('message', (e) => {
+    if (e.origin !== PORTALEN || typeof e.data !== 'string') return;
+    if (lasIn(e.data) && e.source) e.source.postMessage('ks-planerare-mottaget', e.origin);
+  });
+  try { window.opener.postMessage('ks-planerare-redo', PORTALEN); } catch { /* inget */ }
+}

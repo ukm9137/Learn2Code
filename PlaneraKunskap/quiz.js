@@ -36,10 +36,10 @@ export async function oppnaQuiz(uppgift, nya = false) {
 
     if (uppgift.quiz.length === 0 || nya) {
         if (!harNyckel()) {
-            visaMeddelande("För att göra quiz behövs en API-nyckel. Lägg till den under 🤖 AI → ⚙️ Inställningar för AI.");
+            visaMeddelande("Ange en API-nyckel under ⚙️ Inställningar först.");
             return;
         }
-        visaMeddelande("🧠 Claude gör frågor på materialet… det tar en liten stund.", false);
+        visaMeddelande("🧠 Gör frågor på materialet… det tar en liten stund.", false);
         try {
             uppgift.quiz = await skapaFragor(uppgift);
             spara();

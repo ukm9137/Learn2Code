@@ -163,7 +163,7 @@ function ritaKort(u) {
     const senaste = u.quizResultat[u.quizResultat.length - 1];
     const quizText = "🧠 Quiz" + (senaste ? " (senast " + senaste.ratt + "/" + senaste.antal + ")" : "");
     knappar.appendChild(knapp(quizText, function () { oppnaQuiz(u); }));
-    knappar.appendChild(knapp("🤖 Fråga AI", function () { valjUppgift(u.id); visaVy("ai"); }));
+    knappar.appendChild(knapp("💬 Plugghjälp", function () { valjUppgift(u.id); visaVy("ai"); }));
     knappar.appendChild(knapp("✏️ Ändra", function () { redigera(u); }, "sekundar"));
     knappar.appendChild(knapp("🗑️", function () {
         if (confirm("Ta bort \"" + u.titel + "\"?")) {
@@ -269,9 +269,9 @@ function ritaPortalKort() {
 
     const status = el("p", null, "tips");
     const knappar = el("div", null, "rad knapprad");
-    const plocka = knapp("🤖 Plocka ut läxor och prov", async function () {
+    const plocka = knapp("🔎 Plocka ut läxor och prov", async function () {
         plocka.disabled = true;
-        status.textContent = "Claude läser loggboken… det tar en liten stund.";
+        status.textContent = "Läser loggboken… det tar en liten stund.";
         try {
             const r = await plockaUtUppgifter();
             if (r.nya === 0) {

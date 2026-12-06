@@ -145,7 +145,7 @@ const UPPGIFTER_SCHEMA = {
 // Ger tillbaka { nya, redanFanns }.
 export async function plockaUtUppgifter() {
     if (!harNyckel()) {
-        throw new Error("Det behövs en API-nyckel. Lägg till den under 🤖 AI → ⚙️ Inställningar för AI.");
+        throw new Error("Ange en API-nyckel under ⚙️ Inställningar först.");
     }
     const sidor = data.portal.sidor.filter(function (s) {
         return s.sida === "/logbook/workpath" || s.sida === "veckoplanering";

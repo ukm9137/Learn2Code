@@ -85,9 +85,9 @@ function nyttSamtal() {
     chatt.innerHTML = "";
     const u = hittaUppgift(valj.value);
     if (!u) {
-        visaBubbla("info", "Lägg till en läxa eller ett prov först, så kan AI:n hjälpa dig med materialet.");
+        visaBubbla("info", "Lägg till en läxa eller ett prov först, så kan jag hjälpa dig med materialet.");
     } else if (!harNyckel()) {
-        visaBubbla("info", "För att använda AI:n behövs en API-nyckel. Öppna ⚙️ Inställningar för AI längre ner.");
+        visaBubbla("info", "Ange en API-nyckel under ⚙️ Inställningar först.");
     } else {
         visaBubbla("info", "Hej! Jag kan hjälpa dig med \"" + u.titel + "\". Välj en knapp ovan eller skriv en fråga.");
     }
@@ -102,7 +102,7 @@ async function skicka(text) {
     chattText.value = "";
     samtal.push({ role: "user", content: text });
     visaBubbla("elev", text);
-    const vantar = visaBubbla("ai", "Claude tänker…");
+    const vantar = visaBubbla("ai", "Tänker…");
     vantar.classList.add("vantar");
     lasKnappar(true);
 
@@ -183,7 +183,6 @@ function initInstallningar() {
     const falt = document.getElementById("apiNyckel");
     const status = document.getElementById("anslutningsStatus");
     falt.value = data.installningar.apiNyckel;
-    if (!harNyckel()) document.getElementById("installningar").open = true;
 
     document.getElementById("sparaNyckel").onclick = function () {
         data.installningar.apiNyckel = falt.value.trim();

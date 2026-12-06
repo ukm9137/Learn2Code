@@ -13,9 +13,10 @@
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v6'; // bokmärkets version, visas i rutan
-  const PLANERAREN = 'https://ukm9137.github.io/Learn2Code/PlaneraKunskap/';
-  const PLANERAREN_URSPRUNG = new URL(PLANERAREN).origin;
+  const BOKMARKE = 'v7'; // bokmärkets version, visas i rutan
+  const SAJT = 'https://ukm9137.github.io';
+  const PLANERAREN = `${SAJT}/Learn2Code/PlaneraKunskap/`;
+  const GAMLA = `${SAJT}/Learn2Code/planeraren/`;
   // tyst: hur länge sidan ska vara stilla innan den räknas som färdigritad
   // tystMax: längsta väntan på att sidan blir stilla (portalen kan ändra sig hela tiden)
   // max: längsta väntan på att en flik eller vecka byts
@@ -220,18 +221,18 @@
 
   const storlek = `${Math.round(data.length / 1024)} kB`;
 
-  /* Skicka direkt till planeraren: öppna den i en ny flik och lämna över datan
-     med postMessage när planeraren säger att den är redo. Bara planerarens
+  /* Skicka direkt till en planerare: öppna den i en ny flik och lämna över datan
+     med postMessage när den säger att den är redo. Bara den fliken på planerarens
      adress kan ta emot datan. */
-  const skicka = () => {
-    const fonster = window.open(PLANERAREN, '_blank');
-    if (!fonster) return status('Planeraren blockerades. Använd Ladda ner.');
+  const skicka = (adress) => () => {
+    const fonster = window.open(adress, '_blank');
+    if (!fonster) return status('Fliken blockerades. Använd Ladda ner.');
     status('Skickar …');
     let klart = false;
     const lyssna = (e) => {
-      if (e.origin !== PLANERAREN_URSPRUNG) return;
+      if (e.origin !== SAJT || e.source !== fonster) return;
       if (e.data === 'ks-planerare-redo') {
-        fonster.postMessage(data, PLANERAREN_URSPRUNG);
+        fonster.postMessage(data, SAJT);
       } else if (e.data === 'ks-planerare-mottaget') {
         klart = true;
         window.removeEventListener('message', lyssna);
@@ -265,7 +266,8 @@
 
   status(`Klart på ${sek()} s! ${sidor.length} delar, ${storlek}${fel.length ? `, ${fel.length} problem` : ''}.`);
   if (fel.length) console.warn('[Insamlare]', fel);
-  knapp('Skicka till planeraren', skicka);
+  knapp('Skicka till planeraren', skicka(PLANERAREN));
+  knapp('Gamla planeraren', skicka(GAMLA));
   knapp('Kopiera', kopiera);
   knapp('Ladda ner', laddaNer);
   knapp('Stäng', stang);

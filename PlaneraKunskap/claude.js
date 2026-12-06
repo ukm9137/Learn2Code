@@ -23,7 +23,7 @@ export function harNyckel() {
 
 function klient() {
     if (!harNyckel()) {
-        throw new Error("Det finns ingen API-nyckel. Lägg till en under ⚙️ Inställningar för AI.");
+        throw new Error("Ange en API-nyckel under ⚙️ Inställningar först.");
     }
     return new Anthropic({
         apiKey: data.installningar.apiNyckel.trim(),

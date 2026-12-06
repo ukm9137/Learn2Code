@@ -13,7 +13,8 @@
         <nav>
             <button class="flik aktiv" data-vy="veckan">🗓️ Veckan</button>
             <button class="flik" data-vy="lagg-till">➕ Lägg till</button>
-            <button class="flik" data-vy="ai">🤖 AI</button>
+            <button class="flik" data-vy="ai">💬 Plugghjälp</button>
+            <button class="flik" data-vy="installningar">⚙️ Inställningar</button>
         </nav>
     </header>
 
@@ -85,7 +86,7 @@
             </div>
             <h3>Länkar</h3>
             <p class="tips">En webbsida kan inte själv hämta andra sajter. Öppna länken,
-                kopiera texten och klistra in den under länken om AI:n ska använda den.</p>
+                kopiera texten och klistra in den under länken, så kommer den med i quiz och plugghjälp.</p>
             <ul id="lankLista" class="lank-lista"></ul>
             <div class="rad">
                 <input id="nyLank" type="url" placeholder="https://…">
@@ -98,7 +99,7 @@
         </section>
     </main>
 
-    <!-- ========== AI ========== -->
+    <!-- ========== PLUGGHJÄLP ========== -->
     <main id="ai" class="vy" hidden>
         <section class="kort">
             <label>Vad vill du ha hjälp med?
@@ -119,11 +120,16 @@
             <button id="nyChatt" class="sekundar">Börja om samtalet</button>
         </section>
 
-        <details class="kort" id="installningar">
-            <summary>⚙️ Inställningar för AI</summary>
-            <p class="tips">AI-delen använder Claude från Anthropic. Du behöver en egen API-nyckel
-                från <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.
-                Sätt en låg utgiftsgräns där. Nyckeln sparas bara i den här webbläsaren.</p>
+    </main>
+
+    <!-- ========== INSTÄLLNINGAR ========== -->
+    <main id="installningar" class="vy" hidden>
+        <section class="kort">
+            <h2>Inställningar</h2>
+            <p class="tips">Ange din Claude API-nyckel för att använda quiz, plugghjälp och
+                <b>Plocka ut läxor och prov</b>.
+                <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Skaffa en Claude API-nyckel</a>.
+                Nyckeln sparas bara i den här webbläsaren.</p>
             <label>API-nyckel
                 <input id="apiNyckel" type="password" placeholder="sk-ant-…" autocomplete="off">
             </label>
@@ -133,7 +139,7 @@
                 <button id="raderaNyckel" class="sekundar">Ta bort nyckel</button>
             </div>
             <p id="anslutningsStatus"></p>
-        </details>
+        </section>
     </main>
 
     <!-- Quiz visas ovanpå allt annat -->
