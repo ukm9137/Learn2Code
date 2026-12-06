@@ -12,6 +12,7 @@ Hjälper en elev (och förälder) att få överblick över loggboken i Kunskapsp
 2. **Planeraren** (`index.html`) tolkar det inklistrade och sparar resultatet i `localStorage`.
    Tolkningen ligger här och inte i insamlaren, så att rättningar bara kräver en ny version på GitHub Pages.
 3. **Instruktionen** (`installera.html`) visar hur man installerar insamlaren på en Chromebook.
+4. **Elevguiden** (`sa-gor-du.html`) förklarar i enkla steg hur planeraren används varje vecka.
 
 ## Filer
 
@@ -38,4 +39,18 @@ hoppas över om filerna saknas.
 ## Integritet
 
 Inga inloggningsuppgifter lagras och ingen elevdata skickas till någon server.
-Inget från portalen committas.
+Inget från portalen committas. Det kontrolleras automatiskt:
+
+- `data/` står i `.gitignore`.
+- `verktyg/integritetskontroll.js` letar efter Google-dokument-id, riktiga uppgifts-id
+  från portalen (fyra eller fler siffror efter `/task/`), GUID:er, e-postadresser, filer under `data/` och
+  **egna förbjudna ord** som elevens namn.
+- De egna orden står i `data/forbjudna-ord.txt` (en per rad), som själv aldrig committas.
+  Skapa filen i varje ny codespace:
+
+  ```
+  mkdir -p data && printf 'Förnamn\nFörnamn Efternamn\n' > data/forbjudna-ord.txt
+  ```
+
+- `npm install` slår på en pre-commit-spärr (`.githooks/pre-commit`) som stoppar en commit
+  med fynd. Kontrollen ingår också i `npm test`, och kan köras separat med `npm run integritet`.

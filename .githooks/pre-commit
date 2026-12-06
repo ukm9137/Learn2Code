@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stoppar commits som innehåller möjliga personuppgifter (se verktyg/integritetskontroll.js).
+exec node verktyg/integritetskontroll.js --staged
