@@ -13,7 +13,7 @@ Webbsidorna publiceras på **https://ukm9137.github.io/Learn2Code/**
 | Vad | Länk | Beskrivning |
 |---|---|---|
 | 💎 Skattjakt | [skatten](https://ukm9137.github.io/Learn2Code/skatten/) | Klicka på diamanten så många gånger du hinner på 20 sekunder. |
-| 📅 Kunskapsporten-planeraren | [planeraren](https://ukm9137.github.io/Learn2Code/planeraren/) | Veckoplaneraren: arbetsgång, mål och lärarnas återkoppling. Fyll den med bokmärket. |
+| 📅 Veckoläget | [planeraren](https://ukm9137.github.io/Learn2Code/planeraren/) | Hur veckan ligger till: arbetsgång, veckans mål, dina mål och lärarnas återkoppling. Fyll den med bokmärket. |
 | 🧭 Så gör du | [planeraren/sa-gor-du.html](https://ukm9137.github.io/Learn2Code/planeraren/sa-gor-du.html) | Elevguide: så använder du planeraren varje vecka. |
 | 📚 Provplaneraren | [PlaneraKunskap](https://ukm9137.github.io/Learn2Code/PlaneraKunskap/) | Läxor och prov för veckan, studieplan, plugglogg, quiz och plugghjälp. |
 | 🔖 Installera bokmärket | [PlaneraKunskap/bokmarke.html](https://ukm9137.github.io/Learn2Code/PlaneraKunskap/bokmarke.html) | Dra bokmärket "Hämta loggbok" till bokmärkesfältet. Det hämtar loggboken till båda planerarna. |
@@ -22,6 +22,6 @@ Webbsidorna publiceras på **https://ukm9137.github.io/Learn2Code/**
 🔢 **Gissa talet** ([gissa_talet.py](gissa_talet.py)) är ett Python-program och körs i codespace: `python3 gissa_talet.py`.
 
 
-## Kunskapsporten-planeraren
+## Veckoläget
 
 Se [planeraren/README.md](planeraren/README.md).

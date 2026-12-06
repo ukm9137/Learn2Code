@@ -13,10 +13,10 @@
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v9'; // bokmärkets version, visas i rutan
+  const BOKMARKE = 'v10'; // bokmärkets version, visas i rutan
   const SAJT = 'https://ukm9137.github.io';
   const PLANERAREN = `${SAJT}/Learn2Code/PlaneraKunskap/`;
-  const GAMLA = `${SAJT}/Learn2Code/planeraren/`;
+  const VECKOLAGET = `${SAJT}/Learn2Code/planeraren/`;
   // tyst: hur länge sidan ska vara stilla innan den räknas som färdigritad
   // tystMax: längsta väntan på att sidan blir stilla (portalen kan ändra sig hela tiden)
   // max: längsta väntan på att en flik eller vecka byts
@@ -303,8 +303,8 @@
 
   status(`Klart på ${sek()} s! ${sidor.length} delar, ${storlek}${fel.length ? `, ${fel.length} problem` : ''}.`);
   if (fel.length) console.warn('[Insamlare]', fel);
-  knapp('Skicka till planeraren', skicka(PLANERAREN));
-  knapp('Gamla planeraren', skicka(GAMLA));
+  knapp('Provplaneraren', skicka(PLANERAREN));
+  knapp('Veckoläget', skicka(VECKOLAGET));
   knapp('Kopiera', kopiera);
   knapp('Ladda ner', laddaNer);
   knapp('Stäng', stang);

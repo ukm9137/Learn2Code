@@ -1,4 +1,6 @@
-# Kunskapsporten-planeraren
+# Veckoläget
+
+(Tidigare *Kunskapsporten-planeraren*. Adressen är fortfarande `/planeraren/`.)
 
 Hjälper en elev (och förälder) att få överblick över loggboken i Kunskapsporten och planera veckan.
 
@@ -9,10 +11,10 @@ Hjälper en elev (och förälder) att få överblick över loggboken i Kunskapsp
    I stället bläddrar det med `Blazor.navigateTo` och veckoknapparna och läser den färdiga sidan:
    Arbetsgång (förra, denna och nästa vecka), Veckoplanering, Mål och Bedömningar.
    HTML:en rensas (inga skript, bilder, namn) och lämnas över via urklipp eller fil.
-2. **Planeraren** (`index.html`) tolkar det inklistrade och sparar resultatet i `localStorage`.
+2. **Veckoläget** (`index.html`) tolkar det inklistrade och sparar resultatet i `localStorage`.
    Tolkningen ligger här och inte i insamlaren, så att rättningar bara kräver en ny version på GitHub Pages.
 3. **Installationen** görs nu med bokmärket i `../PlaneraKunskap/bokmarke.html`, som fungerar med båda planerarna
-   (knappen *Gamla planeraren* skickar hit med postMessage). `installera.html` skickar vidare dit.
+   (knappen *Veckoläget* skickar hit med postMessage). `installera.html` skickar vidare dit.
    Andra sätt (Snippet, testbokmärken) står i `../PlaneraKunskap/sa-fungerar-det.html`.
 4. **Elevguiden** (`sa-gor-du.html`) förklarar i enkla steg hur planeraren används varje vecka.
 

@@ -333,7 +333,7 @@ function taEmotInsamling(text) {
     return true;
 }
 
-// Bokmärkets knapp "Skicka till planeraren" öppnar planeraren i en ny flik.
+// Bokmärkets knapp "Provplaneraren" öppnar planeraren i en ny flik.
 // Planeraren säger "redo" till portalfliken och tar emot loggboken därifrån.
 // Bara meddelanden från Kunskapsportens adress tas emot.
 const PORTALENS_URSPRUNG = "https://portal.kunskapsskolan.se";

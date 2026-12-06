@@ -11,7 +11,7 @@ const MAX_SIDOR = 5;
 const MAX_TECKEN = 15000;
 
 export const INGEN_PORTALFLIK =
-    "Portalfliken svarar inte. Kör bokmärket i Kunskapsporten och tryck Skicka till planeraren. " +
+    "Portalfliken svarar inte. Kör bokmärket i Kunskapsporten och tryck Provplaneraren. " +
     "Tryck sedan 📥 Hämta material igen i planeraren som öppnas.";
 
 // Länkar till portalen som ännu inte har någon text
