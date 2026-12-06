@@ -45,11 +45,11 @@
 
     <script>
         // Bokmärket byggs av den komprimerade koden i bokmarke/insamlare.min.js.
-        // "%" och "#" måste kodas, annars tolkar webbläsaren dem som en del av adressen.
+        // Hela koden procentkodas, så att Chrome inte ändrar något när bokmärket sparas.
         fetch("bokmarke/insamlare.min.js", { cache: "no-cache" })
             .then(function (svar) { return svar.text(); })
             .then(function (kod) {
-                const url = "javascript:" + kod.trim().replace(/%/g, "%25").replace(/#/g, "%23");
+                const url = "javascript:" + encodeURIComponent(kod.trim());
                 document.getElementById("bokmarke").href = url;
                 document.getElementById("bokmarkeText").value = url;
                 document.getElementById("bokmarkeInfo").textContent =
