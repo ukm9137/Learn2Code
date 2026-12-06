@@ -8,7 +8,8 @@ import { data, spara } from "./data.js";
 import { htmlTillText, lankarIHtml } from "./portal.js";
 import { begarManga } from "./material.js";
 
-const MAX_KURSER = 15;
+const MAX_KURSER = 15;      // sidor från menyn
+const MAX_SIDOR = 40;       // sidor från menyn och deras flikar tillsammans
 const MAX_UPPGIFTER = 15;
 const KURS_TECKEN = 6000;
 const UPPGIFT_TECKEN = 15000;
@@ -60,32 +61,75 @@ export function harKurser() {
     return !!(data.portal && data.portal.kurser && data.portal.kurser.length > 0);
 }
 
-// Läser stegen och temana och veckans uppgifter i dem.
-// visa(text) får lägesrapporter. Ger tillbaka { kurser, uppgifter, veckor }.
-export async function hamtaKursmaterial(visa) {
-    const kurser = data.portal.kurser.slice(0, MAX_KURSER);
-    const veckor = aktuellaVeckor();
+// Adressen utan skillnad på stora och små bokstäver (portalen skriver både Step och step)
+function nyckel(url) {
+    try {
+        return new URL(url).pathname.replace(/\/$/, "").toLowerCase();
+    } catch {
+        return url.toLowerCase();
+    }
+}
 
-    const kurssidor = await begarManga(kurser.map(function (k) { return k.url; }), function (klara, totalt) {
+// Flikar i ett steg eller tema: /course/Theme/99/tab/1900
+function arFlik(url) {
+    return /^\/course\/(step|theme)\/\d+\/tab\/\d+$/.test(nyckel(url));
+}
+
+// Vilket steg eller tema en adress hör till: "theme/99"
+function kursId(url) {
+    const m = nyckel(url).match(/^\/course\/(step|theme)\/(\d+)/);
+    return m ? m[1] + "/" + m[2] : "";
+}
+
+// Läser stegen och temana, alla deras flikar, och veckans uppgifter i dem.
+// visa(text) får lägesrapporter. Ger tillbaka { sidor, kurser, uppgifter, veckor }.
+export async function hamtaKursmaterial(visa) {
+    const veckor = aktuellaVeckor();
+    const sett = new Set();
+    const lista = [];
+    data.portal.kurser.forEach(function (k) {
+        if (!sett.has(nyckel(k.url))) {
+            sett.add(nyckel(k.url));
+            lista.push({ url: k.url, titel: k.titel });
+        }
+    });
+
+    // 1. Sidorna i menyn
+    const forsta = await begarManga(lista.slice(0, MAX_KURSER).map(function (k) { return k.url; }), function (klara, totalt) {
         visa("Läser steg och teman i portalen … " + klara + " av " + totalt);
     });
 
+    // 2. Flikarna i dem (t.ex. Teknik, Historia, 2C), som inte redan lästs
+    const flikar = [];
+    forsta.forEach(function (s) {
+        const kursnamn = htmlTillText(s.html).split("\n")[0] || "";
+        lankarIHtml(s.html).forEach(function (l) {
+            // Bara flikar i samma steg eller tema (stegsidor länkar också till andra steg)
+            if (!arFlik(l.url) || kursId(l.url) !== kursId(s.url) || sett.has(nyckel(l.url))) return;
+            sett.add(nyckel(l.url));
+            flikar.push({ url: l.url, titel: (kursnamn ? kursnamn + " – " : "") + l.titel });
+        });
+    });
+    const andra = await begarManga(flikar.slice(0, MAX_SIDOR - forsta.length).map(function (f) { return f.url; }),
+        function (klara, totalt) { visa("Läser flikarna i stegen och temana … " + klara + " av " + totalt); });
+
+    // 3. Veckans uppgifter i "Lärandemål och uppgifter"
     const resultat = [];
     const uppgiftsLankar = [];
-    kurssidor.forEach(function (s) {
-        const kurs = kurser.find(function (k) { return k.url === s.url; });
+    forsta.concat(andra).forEach(function (s) {
+        const kand = lista.concat(flikar).find(function (k) { return nyckel(k.url) === nyckel(s.url); });
         const text = htmlTillText(s.html);
         const aktuella = lankarIHtml(s.html).filter(function (l) {
             return /\/task\/\d+/i.test(l.url) && arAktuell(l.titel, veckor);
         });
         resultat.push({
             url: s.url,
-            titel: (kurs && kurs.titel) || text.split("\n")[0] || s.url,
+            titel: (kand && kand.titel) || text.split("\n")[0] || s.url,
             text: text.slice(0, KURS_TECKEN),
             uppgifter: aktuella.map(function (l) { return { url: l.url, titel: l.titel, text: "" }; })
         });
         aktuella.forEach(function (l) {
-            if (!uppgiftsLankar.includes(l.url)) uppgiftsLankar.push(l.url);
+            if (!uppgiftsLankar.some(function (x) { return nyckel(x) === nyckel(l.url); })) uppgiftsLankar.push(l.url);
         });
     });
 
@@ -96,14 +140,21 @@ export async function hamtaKursmaterial(visa) {
     uppgiftssidor.forEach(function (s) {
         const text = htmlTillText(s.html).slice(0, UPPGIFT_TECKEN);
         resultat.forEach(function (k) {
-            k.uppgifter.forEach(function (u) { if (u.url === s.url) u.text = text; });
+            k.uppgifter.forEach(function (u) { if (nyckel(u.url) === nyckel(s.url)) u.text = text; });
         });
     });
 
-    data.portal.kursmaterial = { hamtad: new Date().toISOString(), veckor: veckor, kurser: resultat };
+    // Spara bara sidor som har uppgifter för veckorna, så att webbläsarens minne räcker
+    const medUppgifter = resultat.filter(function (k) { return k.uppgifter.length > 0; });
+    data.portal.kursmaterial = {
+        hamtad: new Date().toISOString(),
+        veckor: veckor,
+        lastaSidor: resultat.length,
+        kurser: medUppgifter
+    };
     fyllKortMedKursmaterial();
     spara();
-    return { kurser: resultat.length, uppgifter: uppgiftssidor.length, veckor: veckor };
+    return { sidor: resultat.length, kurser: medUppgifter.length, uppgifter: uppgiftssidor.length, veckor: veckor };
 }
 
 // Alla lästa uppgifter i kurserna, med kursens namn
@@ -125,7 +176,7 @@ export function fyllKortMedKursmaterial() {
     data.uppgifter.forEach(function (u) {
         u.lankar.forEach(function (l) {
             if (l.text) return;
-            const k = lasta.find(function (x) { return x.url.toLowerCase() === l.url.toLowerCase(); });
+            const k = lasta.find(function (x) { return nyckel(x.url) === nyckel(l.url); });
             if (k) {
                 l.text = k.text;
                 u.quiz = [];

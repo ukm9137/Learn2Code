@@ -339,8 +339,8 @@ async function lasKurser() {
     visaKursStatus("Läser steg och teman i portalen … rör inte portalfliken.");
     try {
         const r = await hamtaKursmaterial(visaKursStatus);
-        visaKursStatus("Klart! " + r.kurser + " steg och teman lästa, " + r.uppgifter + " uppgifter för v. " +
-            r.veckor.join(" och ") + ". Tryck 🔎 Plocka ut läxor och prov.");
+        visaKursStatus("Klart! " + r.sidor + " sidor i stegen och temana lästa. " + r.uppgifter + " uppgifter för v. " +
+            r.veckor.join(" och ") + " hittades." + (r.uppgifter ? " Tryck 🔎 Plocka ut läxor och prov." : ""));
     } catch (fel) {
         visaKursStatus("⚠️ " + fel.message);
     }
@@ -355,13 +355,13 @@ function ritaKursdel() {
     if (km) {
         const antal = km.kurser.reduce(function (n, k) { return n + k.uppgifter.length; }, 0);
         const lista = utfallbar({ id: "portal" }, "kurser", "📚 Kursmaterial för v. " + km.veckor.join(" och ") +
-            " (" + antal + " uppgifter i " + km.kurser.length + " steg och teman)");
+            " (" + antal + " uppgifter)");
+        if (km.lastaSidor) lista.appendChild(el("p", km.lastaSidor + " sidor i stegen och temana lästes. Här syns de som har uppgifter märkta med veckans nummer.", "tips"));
         km.kurser.forEach(function (k) {
             const rubrik = el("p");
             rubrik.appendChild(lank(k.url, k.titel));
             lista.appendChild(rubrik);
             const ul = el("ul", null, "lankar");
-            if (k.uppgifter.length === 0) ul.appendChild(el("li", "Inga uppgifter märkta med veckans nummer", "tips"));
             k.uppgifter.forEach(function (u) {
                 const li = el("li");
                 li.appendChild(lank(u.url, u.titel));

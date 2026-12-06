@@ -13,7 +13,7 @@
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v11'; // bokmärkets version, visas i rutan
+  const BOKMARKE = 'v12'; // bokmärkets version, visas i rutan
   const SAJT = 'https://ukm9137.github.io';
   const PLANERAREN = `${SAJT}/Learn2Code/PlaneraKunskap/`;
   const VECKOLAGET = `${SAJT}/Learn2Code/planeraren/`;
@@ -161,14 +161,11 @@
     avbrytKnapp.disabled = true;
   });
 
-  const tider = [];
   const steg = async (namn, gor) => {
     if (avbryt) { fel.push(`${namn}: avbrutet`); return; }
     if (Date.now() - start > T.total) { fel.push(`${namn}: tiden tog slut`); return; }
     pagar = namn;
-    const borjan = Date.now();
     try { await gor(); } catch (e) { fel.push(`${namn}: ${e && e.message ? e.message : e}`); }
-    tider.push({ steg: namn, ms: Date.now() - borjan });
   };
 
   /* ---------- Själva insamlingen ---------- */
@@ -216,9 +213,10 @@
         .find((x) => !x.children.length && text(x) === t && !x.closest('a[href^="/"]'));
       if (e) { e.click(); await vantaTyst(); }
     }
+    // Länkarna kan vara relativa (course/…), så läs den färdiga adressen a.href
     document.querySelectorAll('a[href]').forEach((a) => {
-      const h = a.getAttribute('href');
-      if (/^\/course\/(step|theme)\/\d+/i.test(h) && !/\/task\//i.test(h)) kurser[new URL(h, location.href).href] = text(a);
+      const u = new URL(a.href);
+      if (u.origin === location.origin && /^\/course\/(step|theme)\/\d+/i.test(u.pathname) && !/task/i.test(u.pathname)) kurser[u.href] = text(a);
     });
   });
 
@@ -237,10 +235,8 @@
     hamtad: new Date().toISOString(),
     sidor,
     kurser: Object.entries(kurser),
-    fel,
-    tider
+    fel
   });
-  window.ksData = data;
 
   const storlek = `${Math.round(data.length / 1024)} kB`;
 
@@ -276,11 +272,13 @@
     const s = new URL(u);
     if (s.origin !== location.origin) return;
     window.Blazor.navigateTo(s.pathname + s.search);
-    await vantaPa(() => location.pathname === s.pathname);
+    // Ett tema kan skicka vidare till sin första flik, så adressen behöver bara börja likadant
+    await vantaPa(() => location.pathname.toLowerCase().startsWith(s.pathname.toLowerCase()));
     await vantaTyst();
-    const omr = () => $('.portal-column-9') || $('main') || document.body;
+    const omr = () => $('main') || document.body;
     if (text(omr()).length < 200) await vantaTyst();
-    return { url: u, html: rensa(omr(), ',nav,header,footer,textarea,[contenteditable]') };
+    // Bort: anteckningar, sidopanelen, profilen med elevens namn, menyn och verktygsraden
+    return { url: u, html: rensa(omr(), ',dialog,textarea,[contenteditable],.sidebar,.portal-column-4,.pageHeaderProfileLink,.CourseToolbar') };
   };
   let ko = Promise.resolve();
   window.addEventListener('message', (e) => {
