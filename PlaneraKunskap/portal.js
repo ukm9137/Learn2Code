@@ -229,7 +229,7 @@ export async function plockaUtUppgifter() {
         data.uppgifter.push(u);
         nya++;
     });
-    fyllKortMedKursmaterial();
-    if (nya > 0) spara(); // sidan ritas bara om när något nytt lagts till
+    const lankade = fyllKortMedKursmaterial();
+    if (nya > 0 || lankade) spara(); // sidan ritas bara om när något nytt lagts till
     return { nya: nya, redanFanns: redanFanns };
 }

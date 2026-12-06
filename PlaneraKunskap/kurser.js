@@ -116,9 +116,15 @@ export async function hamtaKursmaterial(visa) {
     // 3. Veckans uppgifter i "Lärandemål och uppgifter"
     const resultat = [];
     const uppgiftsLankar = [];
+    const index = []; // alla uppgifter på de lästa sidorna, bara rubrik och adress
     forsta.concat(andra).forEach(function (s) {
         const kand = lista.concat(flikar).find(function (k) { return nyckel(k.url) === nyckel(s.url); });
         const text = htmlTillText(s.html);
+        lankarIHtml(s.html).forEach(function (l) {
+            if (/\/task\/\d+/i.test(l.url) && !index.some(function (x) { return nyckel(x.url) === nyckel(l.url); })) {
+                index.push({ url: l.url, titel: l.titel, kurs: (kand && kand.titel) || "" });
+            }
+        });
         const aktuella = lankarIHtml(s.html).filter(function (l) {
             return /\/task\/\d+/i.test(l.url) && arAktuell(l.titel, veckor);
         });
@@ -150,7 +156,8 @@ export async function hamtaKursmaterial(visa) {
         hamtad: new Date().toISOString(),
         veckor: veckor,
         lastaSidor: resultat.length,
-        kurser: medUppgifter
+        kurser: medUppgifter,
+        index: index.slice(0, 1500)
     };
     fyllKortMedKursmaterial();
     spara();
@@ -171,16 +178,63 @@ export function kursuppgifter() {
 }
 
 // Kort som länkar till en läst kursuppgift får uppgiftens text, så att quiz och plugghjälp kan använda den
+// Orden i en rubrik, utan veckonummer och småord: "v. 50: All I want for Christmas" → all, want, for, christmas
+function ord(text) {
+    return (text || "").toLowerCase()
+        .replace(/\bv(?:ecka|\.)?\s*\d{1,2}(?:\s*[-–]\s*\d{1,2})?\b/g, " ")
+        .split(/[^a-zåäöéèàüç0-9]+/)
+        .filter(function (w) { return w.length >= 2 && !/^\d+$/.test(w); });
+}
+
+// Den uppgift i portalen vars rubrik bäst stämmer med kortets titel, eller null.
+// Kräver att nästan alla ord i den kortare rubriken finns i den längre.
+export function hittaKursuppgift(titel, index) {
+    const a = ord(titel);
+    if (a.length === 0) return null;
+    let basta = null;
+    let bastaPoang = 0;
+    index.forEach(function (k) {
+        const b = ord(k.titel);
+        if (b.length === 0) return;
+        const kort = a.length <= b.length ? a : b;
+        const lang = a.length <= b.length ? b : a;
+        const gemensamma = kort.filter(function (w) { return lang.includes(w); }).length;
+        const poang = gemensamma / kort.length;
+        // Rubriker med ett enda ord ("Prov") måste vara exakt lika
+        if (kort.length < 2 && a.join(" ") !== b.join(" ")) return;
+        if (gemensamma >= Math.min(2, kort.length) && poang >= 0.8 && poang > bastaPoang) {
+            basta = k;
+            bastaPoang = poang;
+        }
+    });
+    return basta;
+}
+
+// Ger true om något kort ändrades.
 export function fyllKortMedKursmaterial() {
+    let andrat = false;
     const lasta = kursuppgifter();
+    const km = data.portal && data.portal.kursmaterial;
+    const index = (km && km.index) || [];
     data.uppgifter.forEach(function (u) {
+        // Kort utan länk till en uppgift i portalen: leta upp uppgiften på rubriken
+        const harUppgiftslank = u.lankar.some(function (l) { return /\/task\/\d+/i.test(l.url); });
+        if (!harUppgiftslank && index.length > 0) {
+            const k = hittaKursuppgift(u.titel, index);
+            if (k) {
+                u.lankar.unshift({ url: k.url, titel: (k.kurs ? k.kurs + ": " : "") + k.titel, text: "" });
+                andrat = true;
+            }
+        }
         u.lankar.forEach(function (l) {
             if (l.text) return;
             const k = lasta.find(function (x) { return nyckel(x.url) === nyckel(l.url); });
             if (k) {
                 l.text = k.text;
                 u.quiz = [];
+                andrat = true;
             }
         });
     });
+    return andrat;
 }
