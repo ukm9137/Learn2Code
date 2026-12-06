@@ -45,14 +45,14 @@
 
     <script>
         // Bokmärket byggs av den komprimerade koden i bokmarke/insamlare.min.js.
-        // Hela koden procentkodas, så att Chrome inte ändrar något när bokmärket sparas.
+        // Samma kodning som bokmarke/bygg.sh. Chrome kapar bokmärken vid 10 000 tecken.
         fetch("bokmarke/insamlare.min.js", { cache: "no-cache" })
             .then(function (svar) { return svar.text(); })
             .then(function (kod) {
-                const url = "javascript:" + encodeURIComponent(kod.trim());
+                const url = "javascript:" + kod.trim().replace(/[^A-Za-z0-9_.!~*'()=,;:\/?@&+$-]/g, encodeURIComponent);
                 document.getElementById("bokmarke").href = url;
                 document.getElementById("bokmarkeText").value = url;
-                const version = (kod.match(/Kunskapsporten-insamlaren (v\d+)/) || [])[1] || "okänd";
+                const version = (kod.match(/Insamlaren (v\d+)/) || [])[1] || "okänd";
                 document.getElementById("bokmarkeInfo").textContent =
                     "Version " + version + ", " + url.length + " tecken. Rutan i portalen visar samma version.";
             })

@@ -6,11 +6,14 @@
  * och byter flik i loggboken. Inget skickas till någon server: resultatet lämnas
  * bara till planeraren i samma webbläsare, i urklippet eller i en fil som du
  * själv laddar ner.
+ *
+ * OBS: Chromes bokmärken får vara högst 10 000 tecken. bygg.sh stoppar om
+ * bokmärket blir för långt, så håll texterna korta.
  */
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v5'; // bokmärkets version, visas i rutan
+  const BOKMARKE = 'v6'; // bokmärkets version, visas i rutan
   const PLANERAREN = 'https://ukm9137.github.io/Learn2Code/PlaneraKunskap/';
   const PLANERAREN_URSPRUNG = new URL(PLANERAREN).origin;
   // tyst: hur länge sidan ska vara stilla innan den räknas som färdigritad
@@ -27,16 +30,12 @@
   /* ---------- Liten statusruta på sidan ---------- */
   const ruta = document.createElement('div');
   ruta.setAttribute('data-ks-insamlare', '');
-  Object.assign(ruta.style, {
-    position: 'fixed', right: '16px', bottom: '16px', zIndex: '2147483647',
-    background: '#fff', color: '#222', border: '2px solid #2a6f97', borderRadius: '10px',
-    padding: '14px 16px', font: '15px/1.4 system-ui, sans-serif', maxWidth: '340px',
-    boxShadow: '0 4px 18px rgba(0,0,0,.25)'
-  });
+  ruta.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;background:#fff;color:#222;' +
+    'border:2px solid #2a6f97;border-radius:9px;padding:12px;font:15px sans-serif;max-width:340px';
   const rubrik = document.createElement('strong');
-  rubrik.textContent = `Kunskapsporten-insamlaren ${BOKMARKE}`;
+  rubrik.textContent = `Insamlaren ${BOKMARKE}`;
   const rad = document.createElement('div');
-  rad.style.margin = '6px 0 10px';
+  rad.style.margin = '6px 0';
   const knappar = document.createElement('div');
   ruta.append(rubrik, rad, knappar);
   document.documentElement.appendChild(ruta);
@@ -47,22 +46,19 @@
   }, 250);
   const stang = () => { clearInterval(vakt); ruta.remove(); };
 
-  const status = (msg) => { rad.textContent = msg; console.log('[Insamlare] ' + msg); };
+  const status = (msg) => { rad.textContent = msg; };
   const knapp = (etikett, gor) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = etikett;
-    Object.assign(b.style, {
-      margin: '0 6px 6px 0', padding: '6px 10px', font: 'inherit', cursor: 'pointer',
-      borderRadius: '6px', border: '1px solid #2a6f97', background: '#e8f1f7', color: '#123'
-    });
+    b.style.cssText = 'margin:0 6px 6px 0;padding:6px;font:inherit';
     b.addEventListener('click', gor);
     knappar.appendChild(b);
     return b;
   };
 
   if (typeof window.Blazor === 'undefined' || typeof window.Blazor.navigateTo !== 'function') {
-    status('Det här verkar inte vara Kunskapsporten. Öppna portalen (portal.kunskapsskolan.se) och kör skriptet där.');
+    status('Kör bokmärket i Kunskapsporten.');
     knapp('Stäng', stang);
     return;
   }
@@ -140,8 +136,7 @@
     sidor.push({
       sida: 'veckoplanering',
       etikett: text(vp.querySelector('.weekselector-small span')),
-      procent: pb ? pb.textContent.replace(/\s+/g, ' ').trim() : '',
-      procentHtml: pb ? pb.outerHTML.slice(0, 2000) : '',
+      procent: text(pb),
       html: rensa(vp)
     });
   };
@@ -151,31 +146,28 @@
   const sek = () => Math.round((Date.now() - start) / 1000);
   let pagar = '';
   const ticker = setInterval(() => {
-    if (pagar) rad.textContent = `Läser ${pagar} … rör inte sidan och byt inte flik. (${sek()} s)`;
+    if (pagar) status(`Läser ${pagar} … rör inte sidan! ${sek()} s`);
   }, 1000);
-  const avbrytKnapp = knapp('Avbryt och använd det som hämtats', () => {
+  const avbrytKnapp = knapp('Avbryt', () => {
     avbryt = true;
     avbrytKnapp.disabled = true;
-    status('Avbryter …');
   });
 
   const tider = [];
   const steg = async (namn, gor) => {
     if (avbryt) { fel.push(`${namn}: avbrutet`); return; }
-    if (Date.now() - start > T.total) { fel.push(`${namn}: hoppades över, tidsgränsen nåddes`); return; }
+    if (Date.now() - start > T.total) { fel.push(`${namn}: tiden tog slut`); return; }
     pagar = namn;
-    status(`Läser ${namn} … rör inte sidan och byt inte flik. (${sek()} s)`);
     const borjan = Date.now();
     try { await gor(); } catch (e) { fel.push(`${namn}: ${e && e.message ? e.message : e}`); }
     tider.push({ steg: namn, ms: Date.now() - borjan });
-    console.log(`[Insamlare] ${namn} tog ${Date.now() - borjan} ms`);
   };
 
   /* ---------- Själva insamlingen ---------- */
   const startsida = location.pathname;
 
   await steg('arbetsgången', async () => {
-    if (!(await gaTill('/logbook/workpath'))) throw new Error('kunde inte öppna Arbetsgång');
+    if (!(await gaTill('/logbook/workpath'))) throw Error('ej öppnad');
     await bytVecka('.calendar-selector', 'Innevarande vecka');
     lasHuvud('/logbook/workpath');
     if (await bytVecka('.calendar-selector', 'Föregående')) {
@@ -198,12 +190,12 @@
   });
 
   await steg('målen', async () => {
-    if (!(await gaTill('/logbook/goals'))) throw new Error('kunde inte öppna Mål');
+    if (!(await gaTill('/logbook/goals'))) throw Error('ej öppnad');
     lasHuvud('/logbook/goals');
   });
 
   await steg('bedömningarna', async () => {
-    if (!(await gaTill('/logbook/assessments'))) throw new Error('kunde inte öppna Bedömningar');
+    if (!(await gaTill('/logbook/assessments'))) throw Error('ej öppnad');
     lasHuvud('/logbook/assessments');
   });
 
@@ -233,11 +225,8 @@
      adress kan ta emot datan. */
   const skicka = () => {
     const fonster = window.open(PLANERAREN, '_blank');
-    if (!fonster) {
-      status('Planeraren kunde inte öppnas (popup-blockerare?). Använd "Kopiera" eller "Ladda ner fil".');
-      return;
-    }
-    status('Öppnar planeraren …');
+    if (!fonster) return status('Planeraren blockerades. Använd Ladda ner.');
+    status('Skickar …');
     let klart = false;
     const lyssna = (e) => {
       if (e.origin !== PLANERAREN_URSPRUNG) return;
@@ -246,35 +235,22 @@
       } else if (e.data === 'ks-planerare-mottaget') {
         klart = true;
         window.removeEventListener('message', lyssna);
-        status('Klart! Planeraren har tagit emot loggboken. Du kan stänga den här rutan.');
+        status('Klart! Planeraren har tagit emot allt.');
       }
     };
     window.addEventListener('message', lyssna);
     setTimeout(() => {
-      if (!klart) status('Planeraren svarade inte. Använd "Kopiera" eller "Ladda ner fil" i stället.');
+      if (!klart) status('Planeraren svarade inte. Använd Ladda ner.');
     }, 30000);
   };
 
   const kopiera = async () => {
-    let orsak = '';
     try {
       await navigator.clipboard.writeText(data);
-      status(`Kopierat (${storlek})! Öppna planeraren och tryck Ctrl+V.`);
-      return;
+      status('Kopierat! Tryck Ctrl+V i planeraren.');
     } catch (e) {
-      orsak = (e && (e.name || e.message)) || String(e);
-      console.warn('[Insamlare] Urklipp nekades:', e);
+      status(`Kopiering nekades (${e.name}). Använd Skicka.`);
     }
-    // Reservmetod för webbläsare som inte tillåter navigator.clipboard
-    const ta = document.createElement('textarea');
-    ta.value = data;
-    ruta.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch { ok = false; }
-    ta.remove();
-    if (ok) status(`Kopierat (${storlek})! Öppna planeraren och tryck Ctrl+V.`);
-    else status(`Kunde inte kopiera (${orsak}). Använd "Skicka till planeraren" eller "Ladda ner fil".`);
   };
 
   const laddaNer = () => {
@@ -284,15 +260,13 @@
     ruta.appendChild(a);
     a.click();
     a.remove();
-    status('Filen är nedladdad. Släpp den i planeraren.');
+    status('Släpp filen i planeraren.');
   };
 
-  status(`Klart på ${sek()} s! ${sidor.length} delar lästa (${storlek})${fel.length ? `, ${fel.length} problem (se konsolen)` : ''}. Tryck "Skicka till planeraren".`);
-  if (fel.length) console.warn('[Insamlare] Problem:', fel);
-  console.log('[Insamlare] Klart. Skriv copy(ksData) om knapparna inte fungerar.');
+  status(`Klart på ${sek()} s! ${sidor.length} delar, ${storlek}${fel.length ? `, ${fel.length} problem` : ''}.`);
+  if (fel.length) console.warn('[Insamlare]', fel);
   knapp('Skicka till planeraren', skicka);
   knapp('Kopiera', kopiera);
-  knapp('Ladda ner fil', laddaNer);
+  knapp('Ladda ner', laddaNer);
   knapp('Stäng', stang);
-  window.dispatchEvent(new CustomEvent('ks-insamling-klar'));
 })();
