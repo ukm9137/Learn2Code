@@ -52,8 +52,9 @@
                 const url = "javascript:" + encodeURIComponent(kod.trim());
                 document.getElementById("bokmarke").href = url;
                 document.getElementById("bokmarkeText").value = url;
+                const version = (kod.match(/Kunskapsporten-insamlaren (v\d+)/) || [])[1] || "okänd";
                 document.getElementById("bokmarkeInfo").textContent =
-                    "Bokmärket är " + url.length + " tecken långt.";
+                    "Version " + version + ", " + url.length + " tecken. Rutan i portalen visar samma version.";
             })
             .catch(function () {
                 document.getElementById("bokmarkeInfo").textContent =

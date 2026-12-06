@@ -9,7 +9,8 @@
  */
 (async () => {
   'use strict';
-  const VERSION = 1;
+  const VERSION = 1; // dataformatets version
+  const BOKMARKE = 'v3'; // bokmärkets version, visas i rutan
   const PLANERAREN = 'https://ukm9137.github.io/Learn2Code/PlaneraKunskap/';
   const PLANERAREN_URSPRUNG = new URL(PLANERAREN).origin;
   const T = Object.assign({ tyst: 800, max: 8000, poll: 100 }, window.ksTider || {});
@@ -28,7 +29,7 @@
     boxShadow: '0 4px 18px rgba(0,0,0,.25)'
   });
   const rubrik = document.createElement('strong');
-  rubrik.textContent = 'Kunskapsporten-insamlaren';
+  rubrik.textContent = `Kunskapsporten-insamlaren ${BOKMARKE}`;
   const rad = document.createElement('div');
   rad.style.margin = '6px 0 10px';
   const knappar = document.createElement('div');
@@ -133,8 +134,9 @@
     });
   };
 
+  const start = Date.now();
   const steg = async (namn, gor) => {
-    status(`Läser ${namn} … rör inte sidan.`);
+    status(`Läser ${namn} … rör inte sidan. (${Math.round((Date.now() - start) / 1000)} s)`);
     try { await gor(); } catch (e) { fel.push(`${namn}: ${e && e.message ? e.message : e}`); }
   };
 
