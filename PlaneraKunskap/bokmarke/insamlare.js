@@ -10,7 +10,7 @@
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v4'; // bokmärkets version, visas i rutan
+  const BOKMARKE = 'v5'; // bokmärkets version, visas i rutan
   const PLANERAREN = 'https://ukm9137.github.io/Learn2Code/PlaneraKunskap/';
   const PLANERAREN_URSPRUNG = new URL(PLANERAREN).origin;
   // tyst: hur länge sidan ska vara stilla innan den räknas som färdigritad
@@ -40,6 +40,12 @@
   const knappar = document.createElement('div');
   ruta.append(rubrik, rad, knappar);
   document.documentElement.appendChild(ruta);
+  // Blazor kan skriva om hela sidan när loggboken byter flik och då ta bort rutan.
+  // Sätt tillbaka den direkt om den försvinner, tills man trycker Stäng.
+  const vakt = setInterval(() => {
+    if (!ruta.isConnected) document.documentElement.appendChild(ruta);
+  }, 250);
+  const stang = () => { clearInterval(vakt); ruta.remove(); };
 
   const status = (msg) => { rad.textContent = msg; console.log('[Insamlare] ' + msg); };
   const knapp = (etikett, gor) => {
@@ -57,7 +63,7 @@
 
   if (typeof window.Blazor === 'undefined' || typeof window.Blazor.navigateTo !== 'function') {
     status('Det här verkar inte vara Kunskapsporten. Öppna portalen (portal.kunskapsskolan.se) och kör skriptet där.');
-    knapp('Stäng', () => ruta.remove());
+    knapp('Stäng', stang);
     return;
   }
 
@@ -69,7 +75,7 @@
       if (andringar.every((a) => ruta.contains(a.target))) return;
       clearTimeout(t); t = setTimeout(slut, T.tyst);
     });
-    o.observe(document.body, { childList: true, subtree: true, characterData: true });
+    o.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     t = setTimeout(slut, T.tyst);
     const m = setTimeout(slut, T.tystMax);
     const koll = setInterval(() => { if (avbryt) slut(); }, 200);
@@ -287,6 +293,6 @@
   knapp('Skicka till planeraren', skicka);
   knapp('Kopiera', kopiera);
   knapp('Ladda ner fil', laddaNer);
-  knapp('Stäng', () => ruta.remove());
+  knapp('Stäng', stang);
   window.dispatchEvent(new CustomEvent('ks-insamling-klar'));
 })();
