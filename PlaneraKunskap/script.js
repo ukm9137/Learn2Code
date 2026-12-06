@@ -9,6 +9,7 @@ import { initKlistra } from "./klistra.js";
 import { oppnaQuiz } from "./quiz.js";
 import { initAI, valjUppgift } from "./ai.js";
 import { kanHamta, hamtaMaterial } from "./material.js";
+import { harKurser, hamtaKursmaterial } from "./kurser.js";
 import { tolkaInsamling, arInsamling, importeraInsamling, plockaUtUppgifter, sidnamn } from "./portal.js";
 import { felText } from "./claude.js";
 
@@ -285,6 +286,8 @@ function ritaPortalKort() {
         kort.appendChild(del);
     });
 
+    kort.appendChild(ritaKursdel());
+
     const status = el("p", null, "tips");
     const knappar = el("div", null, "rad knapprad");
     const plocka = knapp("🔎 Plocka ut läxor och prov", async function () {
@@ -314,8 +317,75 @@ function ritaPortalKort() {
     }, "sekundar"));
     kort.appendChild(knappar);
     kort.appendChild(status);
-    kort.appendChild(el("p", "🔒 Bara texten om läxor och prov i arbetsgången och veckoplaneringen skickas till Claude, och bara när du trycker på knappen. Mål och bedömningar stannar i webbläsaren.", "tips"));
+    kort.appendChild(el("p", "🔒 Bara texten om läxor och prov i arbetsgången, veckoplaneringen och veckans kursuppgifter skickas till Claude, och bara när du trycker på knappen. Mål och bedömningar stannar i webbläsaren.", "tips"));
     plats.appendChild(kort);
+}
+
+// ----- Kursmaterial: steg och teman i portalen -----
+
+let kursStatus = "";
+let laserKurser = false;
+
+function visaKursStatus(text) {
+    kursStatus = text;
+    const p = document.getElementById("kursStatus");
+    if (p) p.textContent = text;
+}
+
+async function lasKurser() {
+    if (laserKurser || !harKurser()) return;
+    laserKurser = true;
+    ritaVeckan();
+    visaKursStatus("Läser steg och teman i portalen … rör inte portalfliken.");
+    try {
+        const r = await hamtaKursmaterial(visaKursStatus);
+        visaKursStatus("Klart! " + r.kurser + " steg och teman lästa, " + r.uppgifter + " uppgifter för v. " +
+            r.veckor.join(" och ") + ". Tryck 🔎 Plocka ut läxor och prov.");
+    } catch (fel) {
+        visaKursStatus("⚠️ " + fel.message);
+    }
+    laserKurser = false;
+    ritaVeckan();
+}
+
+function ritaKursdel() {
+    const p = data.portal;
+    const del = el("div");
+    const km = p.kursmaterial;
+    if (km) {
+        const antal = km.kurser.reduce(function (n, k) { return n + k.uppgifter.length; }, 0);
+        const lista = utfallbar({ id: "portal" }, "kurser", "📚 Kursmaterial för v. " + km.veckor.join(" och ") +
+            " (" + antal + " uppgifter i " + km.kurser.length + " steg och teman)");
+        km.kurser.forEach(function (k) {
+            const rubrik = el("p");
+            rubrik.appendChild(lank(k.url, k.titel));
+            lista.appendChild(rubrik);
+            const ul = el("ul", null, "lankar");
+            if (k.uppgifter.length === 0) ul.appendChild(el("li", "Inga uppgifter märkta med veckans nummer", "tips"));
+            k.uppgifter.forEach(function (u) {
+                const li = el("li");
+                li.appendChild(lank(u.url, u.titel));
+                li.appendChild(el("span", u.text ? " ✓ läst" : " (kunde inte läsas)", "tips"));
+                ul.appendChild(li);
+            });
+            lista.appendChild(ul);
+        });
+        del.appendChild(lista);
+    }
+    if (harKurser()) {
+        const rad = el("div", null, "rad knapprad");
+        const knappen = knapp(km ? "📚 Läs kurserna igen" : "📚 Läs kurserna", lasKurser, "sekundar");
+        knappen.disabled = laserKurser;
+        knappen.title = "Läs dina steg och teman i portalen och veckans uppgifter i dem";
+        rad.appendChild(knappen);
+        del.appendChild(rad);
+    } else {
+        del.appendChild(el("p", "Hämtningen innehåller inga länkar till steg och teman. Kör bokmärket v11 eller senare.", "tips"));
+    }
+    const status = el("p", kursStatus, "tips");
+    status.id = "kursStatus";
+    del.appendChild(status);
+    return del;
 }
 
 // Tar emot det bokmärket hämtat. Ger true om texten var en insamling.
@@ -342,6 +412,7 @@ if (window.opener) {
         if (e.origin !== PORTALENS_URSPRUNG || typeof e.data !== "string") return;
         if (taEmotInsamling(e.data) && e.source) {
             e.source.postMessage("ks-planerare-mottaget", e.origin);
+            lasKurser(); // läs veckans kursmaterial direkt, medan portalfliken är öppen
         }
     });
     try {

@@ -10,9 +10,10 @@ Allt körs i webbläsaren. Dina uppgifter sparas bara i den webbläsare du anvä
 1. **Lägg till en läxa eller ett prov.** Öppna uppgiften i Kunskapsportalen och tryck **Ctrl+A** och sedan **Ctrl+C**. Gå till fliken **➕ Lägg till** och klistra in i rutan med **Ctrl+V**. Planeraren fyller i titel, text och länkar och försöker hitta datumet. Kontrollera uppgifterna, välj ämne och tryck **Spara**.
 2. **Länkar till andra sidor.** Planeraren kan inte hämta andra webbsidor själv. Öppna länken, kopiera texten och klistra in den under länken. Då kommer den med i quiz och plugghjälp.
 3. **Veckan.** Här ser du allt som ska vara klart de närmaste 7 dagarna. Ett prov får automatiskt en studieplan. Bocka av det du gjort och logga hur länge du pluggat.
-4. **🧠 Quiz.** Claude gör flervalsfrågor på materialet. Klarar du minst 80 % bockas "Klarat quiz" av. Finns det bara en rubrik blir det inget quiz. Tryck då **📥 Hämta material** på kortet, så läses uppgiftens sidor i portalen (det fungerar i planeraren som bokmärket öppnade). Du kan också klistra in texten själv med **✏️ Ändra**.
-5. **💬 Plugghjälp.** Välj en uppgift och be om en sammanfattning, en enklare förklaring, flashcards eller ett förhör. **✅ Är jag redo?** tittar på din checklista, plugglogg och dina quizresultat och föreslår vad du ska göra härnäst.
-6. **📋 Kopiera veckans underlag** sätter ihop allt material till en text du kan klistra in i ett dokument. **💾 Exportera** och **📂 Importera** flyttar datan till en annan dator.
+4. **📚 Kursmaterial.** Innehållet i läxor och prov står i stegen och temana, inte i loggboken. När planeraren tagit emot loggboken läser den dina steg och teman via portalfliken och uppgifterna i *Lärandemål och uppgifter* som gäller denna eller nästa vecka (t.ex. "v. 50: Att kunna till provet"). **🔎 Plocka ut läxor och prov** använder texten.
+5. **🧠 Quiz.** Claude gör flervalsfrågor på materialet. Klarar du minst 80 % bockas "Klarat quiz" av. Finns det bara en rubrik blir det inget quiz. Tryck då **📥 Hämta material** på kortet, så läses uppgiftens sidor i portalen (det fungerar i planeraren som bokmärket öppnade). Du kan också klistra in texten själv med **✏️ Ändra**.
+6. **💬 Plugghjälp.** Välj en uppgift och be om en sammanfattning, en enklare förklaring, flashcards eller ett förhör. **✅ Är jag redo?** tittar på din checklista, plugglogg och dina quizresultat och föreslår vad du ska göra härnäst.
+7. **📋 Kopiera veckans underlag** sätter ihop allt material till en text du kan klistra in i ett dokument. **💾 Exportera** och **📂 Importera** flyttar datan till en annan dator.
 
 ## Inställningar: API-nyckel
 
@@ -40,6 +41,7 @@ Planeraren använder Claude Haiku 5.5, den billigaste modellen. Ett quiz kostar 
 | `quiz.js` | Gör och rättar quiz |
 | `ai.js` | Plugghjälpen (chatten) och inställningarna |
 | `claude.js` | Alla anrop till Claude |
+| `kurser.js` | Läser elevens steg och teman i portalen och veckans uppgifter i dem |
 | `material.js` | Hämtar text från uppgiftssidorna i portalen via bokmärkets flik |
 | `portal.js` | Tar emot det bokmärket hämtat och plockar ut läxor och prov |
 | `bokmarke.html` | Sidan där man installerar bokmärket |

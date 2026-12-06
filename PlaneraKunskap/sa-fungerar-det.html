@@ -16,13 +16,21 @@
         <ol>
             <li><b>Bokmärket</b> körs i Kunskapsporten, där du redan är inloggad. Det bläddrar själv mellan
                 flikarna i loggboken och läser arbetsgången (förra, denna och nästa vecka), veckoplaneringen,
-                målen och bedömningarna. Det klickar bara på flikar och veckoknappar och ändrar ingenting.
-                Bilder, skript och det mesta runt omkring tas bort innan något lämnas över.</li>
+                målen och bedömningarna. Det tar också med länkarna till dina steg och teman från menyn
+                <i>Mina kurser</i>. Det klickar bara på flikar, veckoknappar och menyn och ändrar ingenting.
+                Bilder, skript, anteckningar och det mesta runt omkring tas bort innan något lämnas över.</li>
             <li><b>Överlämningen</b> sker inne i webbläsaren. När du trycker <b>Provplaneraren</b>
                 eller <b>Veckoläget</b> öppnas planeraren i en ny flik, och loggboken skickas direkt
                 mellan flikarna. Den passerar ingen server. Planeraren tar bara emot från Kunskapsporten.</li>
             <li><b>Planeraren</b> är en vanlig webbsida som sparar allt i webbläsarens eget minne
                 (localStorage). Det ligger kvar tills du hämtar nytt eller tar bort det.</li>
+            <li><b>📚 Kursmaterial.</b> Vad läxor och prov innehåller står inte i loggboken utan i stegen och
+                temana, under <i>Lärandemål och uppgifter</i>. Direkt när Provplaneraren tagit emot loggboken ber
+                den portalfliken läsa dina steg och teman (högst 15). Uppgifter vars rubrik nämner denna eller
+                nästa vecka, till exempel "v. 50: Att kunna till provet" eller "v. 50-51: Projekt", läses också
+                (högst 15). Rör inte portalfliken medan det pågår. Det syns under <b>📚 Kursmaterial</b> i
+                Provplaneraren, och <b>🔎 Plocka ut läxor och prov</b> använder det. Dina egna anteckningar i
+                portalen läses aldrig.</li>
             <li><b>📥 Hämta material.</b> I arbetsgången står ofta bara en rubrik, som "Prov: Skriva", och det
                 räcker inte för ett quiz. Själva innehållet ligger på uppgiftens sidor i portalen. Knappen
                 <b>📥 Hämta material</b> på ett kort ber portalfliken öppna de sidorna (högst fem) och skicka
@@ -48,8 +56,8 @@
             <tr><th>Vad</th><th>Lämnar webbläsaren?</th></tr>
             <tr><td>Bokmärket och Veckoläget</td><td>Nej, aldrig.</td></tr>
             <tr><td>Mål och bedömningar</td><td>Nej, aldrig.</td></tr>
-            <tr><td>🔎 Plocka ut läxor och prov</td><td>Texten i arbetsgången och veckoplaneringen skickas till
-                Claude, som plockar ut läxorna och proven.</td></tr>
+            <tr><td>🔎 Plocka ut läxor och prov</td><td>Texten i arbetsgången, veckoplaneringen och veckans
+                kursuppgifter skickas till Claude, som plockar ut läxorna och proven.</td></tr>
             <tr><td>🧠 Quiz och 💬 Plugghjälp</td><td>Materialet i den läxa eller det prov du valt skickas till
                 Claude. Med <b>Är jag redo?</b> följer också checklistan, studieplanen, pluggloggen och
                 quizresultaten för just den uppgiften med.</td></tr>

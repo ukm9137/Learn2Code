@@ -13,7 +13,7 @@
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v10'; // bokmärkets version, visas i rutan
+  const BOKMARKE = 'v11'; // bokmärkets version, visas i rutan
   const SAJT = 'https://ukm9137.github.io';
   const PLANERAREN = `${SAJT}/Learn2Code/PlaneraKunskap/`;
   const VECKOLAGET = `${SAJT}/Learn2Code/planeraren/`;
@@ -64,7 +64,7 @@
   if (typeof window.Blazor === 'undefined' || typeof window.Blazor.navigateTo !== 'function') {
     const PORTAL = 'https://portal.kunskapsskolan.se/';
     const iPortalen = location.origin + '/' === PORTAL;
-    status(iPortalen ? 'Logga in, vänta tills sidan laddat och kör bokmärket igen.'
+    status(iPortalen ? 'Logga in och kör bokmärket igen.'
       : 'Kör bokmärket i Kunskapsporten.');
     if (!iPortalen) knapp('Öppna Kunskapsporten', () => { location.href = PORTAL; });
     knapp('Stäng', stang);
@@ -207,6 +207,21 @@
     lasHuvud('/logbook/assessments');
   });
 
+  /* Länkar till elevens steg och teman (menyn Mina kurser och Steg). Kursinnehållet
+     finns där och inte i loggboken. Planeraren läser sidorna efteråt. */
+  const kurser = {};
+  await steg('kurserna', async () => {
+    for (const t of ['Mina kurser', 'Steg']) {
+      const e = [...document.body.querySelectorAll('*')]
+        .find((x) => !x.children.length && text(x) === t && !x.closest('a[href^="/"]'));
+      if (e) { e.click(); await vantaTyst(); }
+    }
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const h = a.getAttribute('href');
+      if (/^\/course\/(step|theme)\/\d+/i.test(h) && !/\/task\//i.test(h)) kurser[new URL(h, location.href).href] = text(a);
+    });
+  });
+
   if (startsida !== location.pathname && startsida.startsWith('/')) {
     try { window.Blazor.navigateTo(startsida); } catch { /* inget */ }
   }
@@ -221,6 +236,7 @@
     version: VERSION,
     hamtad: new Date().toISOString(),
     sidor,
+    kurser: Object.entries(kurser),
     fel,
     tider
   });
@@ -264,7 +280,7 @@
     await vantaTyst();
     const omr = () => $('.portal-column-9') || $('main') || document.body;
     if (text(omr()).length < 200) await vantaTyst();
-    return { url: u, html: rensa(omr(), ',nav,header,footer') };
+    return { url: u, html: rensa(omr(), ',nav,header,footer,textarea,[contenteditable]') };
   };
   let ko = Promise.resolve();
   window.addEventListener('message', (e) => {
@@ -278,7 +294,7 @@
         try { const s = await hamtaSida(u); if (s) sidor.push(s); } catch { /* hoppa över */ }
       }
       e.source.postMessage({ typ: 'ks-material', sidor }, SAJT);
-      status(`Klart! Material från ${sidor.length} av ${[].concat(d.lankar).slice(0, 5).length} sidor skickat.`);
+      status('Klart! Materialet är skickat.');
     });
   });
 
@@ -286,8 +302,8 @@
     try {
       await navigator.clipboard.writeText(data);
       status('Kopierat! Tryck Ctrl+V i planeraren.');
-    } catch (e) {
-      status(`Kopiering nekades (${e.name}). Använd Skicka.`);
+    } catch {
+      status('Kopiering nekades. Använd Ladda ner.');
     }
   };
 
