@@ -10,10 +10,15 @@
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v3'; // bokmärkets version, visas i rutan
+  const BOKMARKE = 'v4'; // bokmärkets version, visas i rutan
   const PLANERAREN = 'https://ukm9137.github.io/Learn2Code/PlaneraKunskap/';
   const PLANERAREN_URSPRUNG = new URL(PLANERAREN).origin;
-  const T = Object.assign({ tyst: 800, max: 8000, poll: 100 }, window.ksTider || {});
+  // tyst: hur länge sidan ska vara stilla innan den räknas som färdigritad
+  // tystMax: längsta väntan på att sidan blir stilla (portalen kan ändra sig hela tiden)
+  // max: längsta väntan på att en flik eller vecka byts
+  // total: tidsgräns för hela insamlingen; steg som inte hunnit hoppas över
+  const T = Object.assign({ tyst: 800, tystMax: 2500, max: 8000, poll: 100, total: 120000 }, window.ksTider || {});
+  let avbryt = false;
 
   const vila = (ms) => new Promise((r) => setTimeout(r, ms));
   const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
@@ -59,19 +64,20 @@
   /* ---------- Vänta på att sidan ritats klart ---------- */
   const vantaTyst = () => new Promise((klar) => {
     let t;
-    const slut = () => { o.disconnect(); clearTimeout(t); clearTimeout(m); klar(); };
+    const slut = () => { o.disconnect(); clearTimeout(t); clearTimeout(m); clearInterval(koll); klar(); };
     const o = new MutationObserver((andringar) => {
       if (andringar.every((a) => ruta.contains(a.target))) return;
       clearTimeout(t); t = setTimeout(slut, T.tyst);
     });
     o.observe(document.body, { childList: true, subtree: true, characterData: true });
     t = setTimeout(slut, T.tyst);
-    const m = setTimeout(slut, T.max);
+    const m = setTimeout(slut, T.tystMax);
+    const koll = setInterval(() => { if (avbryt) slut(); }, 200);
   });
 
   const vantaPa = async (villkor, max = T.max) => {
     const slut = Date.now() + max;
-    while (Date.now() < slut) {
+    while (Date.now() < slut && !avbryt) {
       if (villkor()) return true;
       await vila(T.poll);
     }
@@ -134,10 +140,29 @@
     });
   };
 
+  /* Rutan visar vilket steg som pågår och tickar varje sekund */
   const start = Date.now();
+  const sek = () => Math.round((Date.now() - start) / 1000);
+  let pagar = '';
+  const ticker = setInterval(() => {
+    if (pagar) rad.textContent = `Läser ${pagar} … rör inte sidan och byt inte flik. (${sek()} s)`;
+  }, 1000);
+  const avbrytKnapp = knapp('Avbryt och använd det som hämtats', () => {
+    avbryt = true;
+    avbrytKnapp.disabled = true;
+    status('Avbryter …');
+  });
+
+  const tider = [];
   const steg = async (namn, gor) => {
-    status(`Läser ${namn} … rör inte sidan. (${Math.round((Date.now() - start) / 1000)} s)`);
+    if (avbryt) { fel.push(`${namn}: avbrutet`); return; }
+    if (Date.now() - start > T.total) { fel.push(`${namn}: hoppades över, tidsgränsen nåddes`); return; }
+    pagar = namn;
+    status(`Läser ${namn} … rör inte sidan och byt inte flik. (${sek()} s)`);
+    const borjan = Date.now();
     try { await gor(); } catch (e) { fel.push(`${namn}: ${e && e.message ? e.message : e}`); }
+    tider.push({ steg: namn, ms: Date.now() - borjan });
+    console.log(`[Insamlare] ${namn} tog ${Date.now() - borjan} ms`);
   };
 
   /* ---------- Själva insamlingen ---------- */
@@ -181,12 +206,17 @@
   }
 
   /* ---------- Lämna över resultatet ---------- */
+  pagar = '';
+  clearInterval(ticker);
+  avbrytKnapp.remove();
+
   const data = JSON.stringify({
     typ: 'kunskapsporten-insamling',
     version: VERSION,
     hamtad: new Date().toISOString(),
     sidor,
-    fel
+    fel,
+    tider
   });
   window.ksData = data;
 
@@ -251,7 +281,7 @@
     status('Filen är nedladdad. Släpp den i planeraren.');
   };
 
-  status(`Klart! ${sidor.length} delar lästa (${storlek})${fel.length ? `, ${fel.length} problem (se konsolen)` : ''}. Tryck "Skicka till planeraren".`);
+  status(`Klart på ${sek()} s! ${sidor.length} delar lästa (${storlek})${fel.length ? `, ${fel.length} problem (se konsolen)` : ''}. Tryck "Skicka till planeraren".`);
   if (fel.length) console.warn('[Insamlare] Problem:', fel);
   console.log('[Insamlare] Klart. Skriv copy(ksData) om knapparna inte fungerar.');
   knapp('Skicka till planeraren', skicka);
