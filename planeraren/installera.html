@@ -3,64 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Installera insamlaren – Kunskapsporten-planeraren</title>
+  <title>Installera bokmärket – Kunskapsporten-planeraren</title>
+  <meta http-equiv="refresh" content="0; url=../PlaneraKunskap/bokmarke.html">
   <link rel="stylesheet" href="css/stil.css">
 </head>
 <body>
   <header>
-    <h1>Installera insamlaren</h1>
-    <p class="ingress">Insamlaren är ett litet skript som läser din loggbok i Kunskapsporten. Det ändrar ingenting och skickar inget någonstans. <a href="./">Tillbaka till planeraren</a></p>
+    <h1>Installera bokmärket</h1>
+    <p class="ingress">Insamlaren installeras nu som ett bokmärke som fungerar med båda planerarna.
+      <a href="../PlaneraKunskap/bokmarke.html">Gå till Installera bokmärket</a>.
+      Andra sätt, som Snippet, finns under <a href="../PlaneraKunskap/sa-fungerar-det.html#alternativ">Så fungerar det</a>.</p>
   </header>
-
-  <main>
-    <section class="kort">
-      <h2>Vad gör den?</h2>
-      <p>När du kör den på Kunskapsporten bläddrar den själv mellan <strong>Arbetsgång</strong> (förra, denna och nästa vecka), <strong>Mål</strong> och <strong>Bedömningar</strong>. Sedan visas en ruta med knappen <strong>Kopiera</strong>. Det tar ungefär 10–20 sekunder. Rör inte sidan medan den arbetar.</p>
-    </section>
-
-    <section class="kort">
-      <h2>Sätt A: Spara som Snippet (rekommenderas)</h2>
-      <p>Gör så här en gång. Det fungerar på Chromebook, Windows och Mac i Chrome.</p>
-      <ol>
-        <li>Öppna Kunskapsporten och logga in.</li>
-        <li>Öppna utvecklarverktygen: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>).</li>
-        <li>Klicka på fliken <strong>Sources</strong> (Källor). Syns den inte, klicka på <strong>»</strong>.</li>
-        <li>Till vänster: klicka <strong>»</strong> och välj <strong>Snippets</strong>. Klicka <strong>+ New snippet</strong> och döp den till <em>Kunskapsporten</em>.</li>
-        <li>Tryck på <strong>Kopiera skriptet</strong> här nedanför och klistra in i snippet-rutan. Spara med <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
-      </ol>
-      <div class="knapprad">
-        <button type="button" class="primar" id="kopieraSkript">Kopiera skriptet</button>
-        <span id="skriptStatus" role="status"></span>
-      </div>
-      <p><strong>Varje gång du vill hämta:</strong> öppna Kunskapsporten, tryck <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>, gå till Sources → Snippets, välj <em>Kunskapsporten</em> och tryck <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</p>
-      <p class="liten">Klagar Chrome på inklistring? Skriv <code>allow pasting</code> och tryck Enter, klistra sedan in igen.</p>
-    </section>
-
-    <section class="kort">
-      <h2>Sätt B: Bokmärke</h2>
-      <p>Enklare att köra, men skolans inställningar kan spärra bokmärken som börjar med <code>javascript:</code>.</p>
-      <ol>
-        <li>Tryck <strong>Kopiera bokmärkesadress</strong>.</li>
-        <li>Tryck <kbd>Ctrl</kbd>+<kbd>D</kbd> på valfri sida för att skapa ett bokmärke, välj <strong>Mer…</strong> / <strong>Redigera</strong>.</li>
-        <li>Döp det till <em>Hämta loggbok</em> och klistra in adressen i fältet <strong>Webbadress</strong> (URL). Spara.</li>
-        <li>Klicka på bokmärket när du är inloggad i Kunskapsporten.</li>
-      </ol>
-      <div class="knapprad">
-        <button type="button" id="kopieraBokmarke">Kopiera bokmärkesadress</button>
-        <a id="bokmarke" class="knapp" href="#">Dra mig till bokmärkesfältet</a>
-        <span id="bokmarkeStatus" role="status"></span>
-      </div>
-    </section>
-
-    <section class="kort">
-      <h2>Fungerar det inte?</h2>
-      <p>Testa de här små bokmärkena ett i taget (skapa dem som i sätt B). De visar vad som är tillåtet på datorn:</p>
-      <ul id="testbokmarken" class="lista"></ul>
-      <p>Händer ingenting alls när du klickar på ett bokmärke är <code>javascript:</code>-bokmärken spärrade. Använd då sätt A.</p>
-      <p>Om utvecklarverktygen inte öppnas har skolan stängt av dem. Då kan en vårdnadshavare hämta från en annan dator i stället.</p>
-    </section>
-  </main>
-
-  <script type="module" src="js/installera.js"></script>
 </body>
 </html>

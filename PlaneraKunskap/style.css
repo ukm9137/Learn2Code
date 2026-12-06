@@ -446,6 +446,44 @@ legend {
     font-size: 17px;
 }
 
+/* ===== Integritet: vad som stannar i webbläsaren ===== */
+.integritet {
+    background: #eaf6ee;
+    border-left: 4px solid var(--gron);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+footer.integritet {
+    margin: 24px auto;
+    max-width: 800px;
+}
+
+.uppslag th,
+.uppslag td {
+    text-align: left;
+    vertical-align: top;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--linje);
+}
+
+.uppslag {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 15px;
+}
+
+code.kod {
+    display: block;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-size: 12px;
+    background: #f5f7fa;
+    padding: 6px;
+    margin: 4px 0;
+}
+
 /* ===== Smal skärm ===== */
 @media (max-width: 520px) {
     .rad {

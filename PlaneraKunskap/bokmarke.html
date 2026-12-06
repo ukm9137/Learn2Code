@@ -7,13 +7,16 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>🔖 Kunskapsporten-insamlaren</h1>
+    <h1>🔖 Hämta loggboken med ett bokmärke</h1>
 
     <section class="kort">
-        <p>Bokmärket läser din arbetsgång (förra, denna och nästa vecka), veckoplaneringen, målen och
-            bedömningarna i Kunskapsporten. Det bara <b>läser</b> och byter vecka och flik i loggboken.
-            Inget skickas till någon server: resultatet lämnas bara till planeraren i samma webbläsare,
-            i urklippet eller i en fil som du själv laddar ner.</p>
+        <p>Bokmärket läser din loggbok i Kunskapsporten och lämnar över den till planeraren.
+            Det läser arbetsgången (förra, denna och nästa vecka), veckoplaneringen, målen och
+            bedömningarna. Det ändrar ingenting i portalen.</p>
+        <p class="integritet">🔒 <b>Din loggbok stannar i din webbläsare.</b> Bokmärket skickar inget till
+            någon server. Det enda som någonsin lämnar webbläsaren är text om läxor och prov, och bara
+            när du själv använder quiz, plugghjälp eller <b>Plocka ut läxor och prov</b> i planeraren.
+            Mål och bedömningar skickas aldrig. <a href="sa-fungerar-det.html#data">Läs mer</a></p>
     </section>
 
     <section class="kort">
@@ -21,28 +24,30 @@
         <p>Visa bokmärkesfältet med <b>Ctrl+Shift+B</b>. Dra sedan den här knappen dit:</p>
         <p><a id="bokmarke" class="knapp dra-knapp" href="#">📥 Hämta loggbok</a></p>
         <p class="tips" id="bokmarkeInfo">Laddar…</p>
-        <details>
-            <summary>Om det inte går att dra</summary>
-            <p class="tips">Högerklicka på bokmärkesfältet → <b>Lägg till sida</b>. Skriv namnet
-                <i>Hämta loggbok</i> och klistra in texten nedan som webbadress.</p>
-            <textarea id="bokmarkeText" rows="4" readonly></textarea>
-            <button id="kopieraBokmarke" type="button">Kopiera</button>
-        </details>
-        <p class="tips">Har du en äldre version av bokmärket? Ta bort den och dra in den nya.</p>
+        <p class="tips">Har du en äldre version? Ta bort den och dra in den nya.
+            Går det inte att dra? Se <a href="sa-fungerar-det.html#alternativ">andra sätt</a>.</p>
     </section>
 
     <section class="kort">
         <h2>2. Använd</h2>
         <ol>
-            <li>Logga in i Kunskapsporten och klicka på bokmärket.</li>
+            <li>Öppna <a href="https://portal.kunskapsskolan.se/" target="_blank" rel="noopener">Kunskapsporten</a>,
+                logga in och klicka på bokmärket.</li>
             <li>Vänta tills rutan nere till höger säger <b>Klart!</b> Rör inte sidan under tiden.</li>
-            <li>Tryck <b>Skicka till planeraren</b>. Planeraren öppnas i en ny flik och tar emot loggboken direkt.
-                <b>Gamla planeraren</b> skickar i stället till <a href="../planeraren/" target="_blank">den tidigare planeraren</a>.</li>
-            <li>Om det inte fungerar: tryck <b>Ladda ner fil</b> och släpp filen på planeraren, eller
-                <b>Kopiera</b> och tryck <b>Ctrl+V</b> i planeraren.</li>
+            <li>Välj vart loggboken ska:
+                <ul>
+                    <li><b>Skicka till planeraren</b>: <a href="./">Provplaneraren</a> med veckans läxor och
+                        prov, quiz och plugghjälp.</li>
+                    <li><b>Gamla planeraren</b>: <a href="../planeraren/">Veckoplaneraren</a> med arbetsgång,
+                        mål och lärarnas återkoppling.</li>
+                </ul>
+            </li>
         </ol>
-        <p><a href="./">← Till planeraren</a></p>
+        <p>Planeraren öppnas i en ny flik och tar emot loggboken direkt.</p>
     </section>
+
+    <p><a href="sa-fungerar-det.html">📖 Så fungerar det</a>: mer om hur allt hänger ihop, andra sätt att
+        hämta och vad du gör om något krånglar.</p>
 
     <script>
         // Bokmärket byggs av den komprimerade koden i bokmarke/insamlare.min.js.
@@ -52,10 +57,9 @@
             .then(function (kod) {
                 const url = "javascript:" + kod.trim().replace(/[^A-Za-z0-9_.!~*'()=,;:\/?@&+$-]/g, encodeURIComponent);
                 document.getElementById("bokmarke").href = url;
-                document.getElementById("bokmarkeText").value = url;
                 const version = (kod.match(/Insamlaren (v\d+)/) || [])[1] || "okänd";
                 document.getElementById("bokmarkeInfo").textContent =
-                    "Version " + version + ", " + url.length + " tecken. Rutan i portalen visar samma version.";
+                    "Version " + version + ". Rutan i portalen visar samma version.";
             })
             .catch(function () {
                 document.getElementById("bokmarkeInfo").textContent =
@@ -65,12 +69,6 @@
         document.getElementById("bokmarke").onclick = function (e) {
             e.preventDefault();
             alert("Dra knappen till bokmärkesfältet i stället för att klicka på den.");
-        };
-
-        document.getElementById("kopieraBokmarke").onclick = function () {
-            const ruta = document.getElementById("bokmarkeText");
-            ruta.select();
-            navigator.clipboard.writeText(ruta.value);
         };
     </script>
 </body>

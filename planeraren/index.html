@@ -9,19 +9,19 @@
 <body>
   <header>
     <h1>Min veckoplanerare</h1>
-    <p class="ingress">Samlar veckans uppgifter, dina mål och lärarnas återkoppling på ett ställe. <a href="sa-gor-du.html">Så gör du</a> · <a href="installera.html">Installera insamlaren</a></p>
+    <p class="ingress">Samlar veckans uppgifter, dina mål och lärarnas återkoppling på ett ställe. <a href="sa-gor-du.html">Så gör du</a> · <a href="../PlaneraKunskap/bokmarke.html">Installera bokmärket</a> · <a href="../PlaneraKunskap/sa-fungerar-det.html">Så fungerar det</a></p>
   </header>
 
   <main>
     <section id="inlasning" class="kort">
       <h2>1. Hämta från Kunskapsporten</h2>
       <ol>
-        <li>Öppna <strong>Kunskapsporten</strong> och logga in.</li>
-        <li>Kör insamlaren (Snippet eller bokmärke). <a href="installera.html">Så installerar du den</a>.</li>
-        <li>Tryck <strong>Kopiera</strong> i rutan som dyker upp och kom tillbaka hit.</li>
+        <li>Öppna <a href="https://portal.kunskapsskolan.se/"><strong>Kunskapsporten</strong></a> och logga in.</li>
+        <li>Klicka på bokmärket <em>Hämta loggbok</em>. <a href="../PlaneraKunskap/bokmarke.html">Så installerar du det</a>.</li>
+        <li>Tryck <strong>Gamla planeraren</strong> i rutan som dyker upp. Då öppnas planeraren och läser in allt direkt.</li>
       </ol>
 
-      <h2>2. Klistra in här</h2>
+      <h2>Eller klistra in här</h2>
       <label for="indata" class="dold">Data från insamlaren</label>
       <textarea id="indata" rows="4" placeholder="Klistra in här (Ctrl+V) …"></textarea>
       <div class="knapprad">
@@ -29,7 +29,7 @@
         <label class="knapp">Välj fil … <input id="fil" type="file" accept=".json,.html,.txt,application/json,text/html" hidden></label>
         <span id="meddelande" role="status"></span>
       </div>
-      <p class="liten">Du kan också släppa en nedladdad fil var som helst på sidan. Allt sparas bara i den här webbläsaren.</p>
+      <p class="liten">Du kan också släppa en nedladdad fil var som helst på sidan. 🔒 Allt sparas bara i den här webbläsaren. Ingenting skickas någonstans.</p>
     </section>
 
     <section id="resultat" hidden>

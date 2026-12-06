@@ -22,7 +22,9 @@ Quiz, plugghjälp och **Plocka ut läxor och prov** använder Claude från Anthr
 2. Skapa en API-nyckel och klistra in den under **⚙️ Inställningar**.
 3. Tryck **Testa anslutningen**. Om det står att Claude inte går att nå kan skolans nätverk blockera `api.anthropic.com`.
 
-Nyckeln sparas bara i din webbläsare och följer inte med när du exporterar. Använd planeraren bara på en dator som du själv använder. Den som kommer åt webbläsaren kommer också åt nyckeln.
+Nyckeln sparas bara i din webbläsare och följer inte med när du exporterar.
+
+**Vad lämnar webbläsaren?** Inget personligt. Loggboken, målen och bedömningarna sparas bara i webbläsaren. Det enda som skickas till Claude är text om läxor och prov, och bara när du använder quiz, plugghjälp eller **Plocka ut läxor och prov**. Se [Så fungerar det](sa-fungerar-det.html#data). Använd planeraren bara på en dator som du själv använder. Den som kommer åt webbläsaren kommer också åt nyckeln.
 
 Planeraren använder Claude Haiku 5.5, den billigaste modellen. Ett quiz kostar ungefär en fjärdedels cent och en fråga i plugghjälpen ännu mindre, så några dollar i krediter räcker mycket länge. Claude Pro-abonnemanget går inte att använda här: API:t har ett eget konto och egna krediter i Console.
 
@@ -40,6 +42,7 @@ Planeraren använder Claude Haiku 5.5, den billigaste modellen. Ett quiz kostar 
 | `claude.js` | Alla anrop till Claude |
 | `portal.js` | Tar emot det bokmärket hämtat och plockar ut läxor och prov |
 | `bokmarke.html` | Sidan där man installerar bokmärket |
+| `sa-fungerar-det.html` | Hur allt hänger ihop, vad som lämnar webbläsaren, andra sätt att hämta och felsökning |
 | `bokmarke/insamlare.js` | Bokmärkets kod, läsbar. Kör `bash bokmarke/bygg.sh` efter ändringar, så uppdateras `insamlare.min.js` som bokmärket byggs av |
 | `vendor/anthropic.mjs` | Anthropics SDK paketerad till en fil (byggs om med `bash bygg-sdk.sh`) |
 

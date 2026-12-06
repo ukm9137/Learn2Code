@@ -41,7 +41,8 @@
             <h2>Snabbast: bokmärket</h2>
             <p class="tips">Med bokmärket <b>Kunskapsporten-insamlaren</b> hämtas arbetsgång och
                 veckoplanering på en gång. Kör det i portalen och tryck
-                <b>Skicka till planeraren</b>. <a href="bokmarke.html" target="_blank">Installera bokmärket</a></p>
+                <b>Skicka till planeraren</b>. <a href="bokmarke.html" target="_blank">Installera bokmärket</a> ·
+                <a href="sa-fungerar-det.html" target="_blank">Så fungerar det</a></p>
         </section>
 
         <section class="kort">
@@ -129,7 +130,7 @@
             <p class="tips">Ange din Claude API-nyckel för att använda quiz, plugghjälp och
                 <b>Plocka ut läxor och prov</b>.
                 <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Skaffa en Claude API-nyckel</a>.
-                Nyckeln sparas bara i den här webbläsaren.</p>
+                Nyckeln sparas bara i den här webbläsaren och följer inte med när du exporterar.</p>
             <label>API-nyckel
                 <input id="apiNyckel" type="password" placeholder="sk-ant-…" autocomplete="off">
             </label>
@@ -141,6 +142,10 @@
             <p id="anslutningsStatus"></p>
         </section>
     </main>
+
+    <footer class="integritet">🔒 Allt sparas bara i den här webbläsaren. Inget personligt lämnar den:
+        bara text om läxor och prov skickas till Claude, och bara när du använder quiz, plugghjälp eller
+        <b>Plocka ut läxor och prov</b>. <a href="sa-fungerar-det.html#data">Så fungerar det</a></footer>
 
     <!-- Quiz visas ovanpå allt annat -->
     <dialog id="quizDialog">

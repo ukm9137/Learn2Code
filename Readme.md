@@ -13,11 +13,11 @@ Webbsidorna publiceras på **https://ukm9137.github.io/Learn2Code/**
 | Vad | Länk | Beskrivning |
 |---|---|---|
 | 💎 Skattjakt | [skatten](https://ukm9137.github.io/Learn2Code/skatten/) | Klicka på diamanten så många gånger du hinner på 20 sekunder. |
-| 📅 Kunskapsporten-planeraren | [planeraren](https://ukm9137.github.io/Learn2Code/planeraren/) | Klistra in det insamlaren hämtat från loggboken och få en översikt över veckan. |
-| 🔖 Installera insamlaren | [planeraren/installera.html](https://ukm9137.github.io/Learn2Code/planeraren/installera.html) | Så lägger du till bokmärket som hämtar loggboken från Kunskapsporten. |
+| 📅 Kunskapsporten-planeraren | [planeraren](https://ukm9137.github.io/Learn2Code/planeraren/) | Veckoplaneraren: arbetsgång, mål och lärarnas återkoppling. Fyll den med bokmärket. |
 | 🧭 Så gör du | [planeraren/sa-gor-du.html](https://ukm9137.github.io/Learn2Code/planeraren/sa-gor-du.html) | Elevguide: så använder du planeraren varje vecka. |
-| 📚 Provplaneraren | [PlaneraKunskap](https://ukm9137.github.io/Learn2Code/PlaneraKunskap/) | Läxor och prov för veckan, studieplan, plugglogg, quiz och AI-coach. |
-| 🔖 Bokmärket "Hämta loggbok" | [PlaneraKunskap/bokmarke.html](https://ukm9137.github.io/Learn2Code/PlaneraKunskap/bokmarke.html) | Dra bokmärket till bokmärkesfältet och hämta loggboken till provplaneraren. |
+| 📚 Provplaneraren | [PlaneraKunskap](https://ukm9137.github.io/Learn2Code/PlaneraKunskap/) | Läxor och prov för veckan, studieplan, plugglogg, quiz och plugghjälp. |
+| 🔖 Installera bokmärket | [PlaneraKunskap/bokmarke.html](https://ukm9137.github.io/Learn2Code/PlaneraKunskap/bokmarke.html) | Dra bokmärket "Hämta loggbok" till bokmärkesfältet. Det hämtar loggboken till båda planerarna. |
+| 📖 Så fungerar det | [PlaneraKunskap/sa-fungerar-det.html](https://ukm9137.github.io/Learn2Code/PlaneraKunskap/sa-fungerar-det.html) | Hur allt hänger ihop, vad som lämnar webbläsaren, andra sätt att hämta och felsökning. |
 
 🔢 **Gissa talet** ([gissa_talet.py](gissa_talet.py)) är ett Python-program och körs i codespace: `python3 gissa_talet.py`.
 

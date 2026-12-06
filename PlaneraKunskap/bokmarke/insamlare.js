@@ -13,7 +13,7 @@
 (async () => {
   'use strict';
   const VERSION = 1; // dataformatets version
-  const BOKMARKE = 'v7'; // bokmärkets version, visas i rutan
+  const BOKMARKE = 'v8'; // bokmärkets version, visas i rutan
   const SAJT = 'https://ukm9137.github.io';
   const PLANERAREN = `${SAJT}/Learn2Code/PlaneraKunskap/`;
   const GAMLA = `${SAJT}/Learn2Code/planeraren/`;
@@ -38,7 +38,10 @@
   const rad = document.createElement('div');
   rad.style.margin = '6px 0';
   const knappar = document.createElement('div');
-  ruta.append(rubrik, rad, knappar);
+  const lugn = document.createElement('div');
+  lugn.style.cssText = 'font-size:12px;color:#555';
+  lugn.textContent = '🔒 Allt stannar i din webbläsare.';
+  ruta.append(rubrik, rad, knappar, lugn);
   document.documentElement.appendChild(ruta);
   // Blazor kan skriva om hela sidan när loggboken byter flik och då ta bort rutan.
   // Sätt tillbaka den direkt om den försvinner, tills man trycker Stäng.
@@ -59,7 +62,11 @@
   };
 
   if (typeof window.Blazor === 'undefined' || typeof window.Blazor.navigateTo !== 'function') {
-    status('Kör bokmärket i Kunskapsporten.');
+    const PORTAL = 'https://portal.kunskapsskolan.se/';
+    const iPortalen = location.origin + '/' === PORTAL;
+    status(iPortalen ? 'Logga in, vänta tills sidan laddat och kör bokmärket igen.'
+      : 'Kör bokmärket i Kunskapsporten.');
+    if (!iPortalen) knapp('Öppna Kunskapsporten', () => { location.href = PORTAL; });
     knapp('Stäng', stang);
     return;
   }

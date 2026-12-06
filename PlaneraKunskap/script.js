@@ -296,7 +296,7 @@ function ritaPortalKort() {
     }, "sekundar"));
     kort.appendChild(knappar);
     kort.appendChild(status);
-    kort.appendChild(el("p", "Arbetsgång och veckoplanering skickas till Claude när du trycker på knappen. Mål och bedömningar skickas inte.", "tips"));
+    kort.appendChild(el("p", "🔒 Bara texten om läxor och prov i arbetsgången och veckoplaneringen skickas till Claude, och bara när du trycker på knappen. Mål och bedömningar stannar i webbläsaren.", "tips"));
     plats.appendChild(kort);
 }
 

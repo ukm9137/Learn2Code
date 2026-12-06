@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Så fungerar det</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>📖 Så fungerar det</h1>
+    <p class="tips"><a href="bokmarke.html">← Installera bokmärket</a> ·
+        <a href="./">Provplaneraren</a> · <a href="../planeraren/">Veckoplaneraren</a></p>
+
+    <section class="kort">
+        <h2>Hur det hänger ihop</h2>
+        <ol>
+            <li><b>Bokmärket</b> körs i Kunskapsporten, där du redan är inloggad. Det bläddrar själv mellan
+                flikarna i loggboken och läser arbetsgången (förra, denna och nästa vecka), veckoplaneringen,
+                målen och bedömningarna. Det klickar bara på flikar och veckoknappar och ändrar ingenting.
+                Bilder, skript och det mesta runt omkring tas bort innan något lämnas över.</li>
+            <li><b>Överlämningen</b> sker inne i webbläsaren. När du trycker <b>Skicka till planeraren</b>
+                eller <b>Gamla planeraren</b> öppnas planeraren i en ny flik, och loggboken skickas direkt
+                mellan flikarna. Den passerar ingen server. Planeraren tar bara emot från Kunskapsporten.</li>
+            <li><b>Planeraren</b> är en vanlig webbsida som sparar allt i webbläsarens eget minne
+                (localStorage). Det ligger kvar tills du hämtar nytt eller tar bort det.</li>
+        </ol>
+        <p>Det finns två planerare som läser samma loggbok:</p>
+        <ul>
+            <li><a href="./">Provplaneraren</a>: veckans läxor och prov som kort, studieplan, plugglogg,
+                quiz och plugghjälp.</li>
+            <li><a href="../planeraren/">Veckoplaneraren</a>: arbetsgången, hur långt du kommit med veckans
+                mål, dina mål och lärarnas återkoppling. <a href="../planeraren/sa-gor-du.html">Så läser du den</a>.</li>
+        </ul>
+    </section>
+
+    <section class="kort" id="data">
+        <h2>🔒 Vad lämnar webbläsaren?</h2>
+        <p class="integritet"><b>Inget personligt lämnar din webbläsare.</b> Loggboken, dina mål och
+            bedömningar och API-nyckeln sparas bara här. Det enda som skickas är text om
+            läxor och prov, och bara när du själv trycker på en knapp som behöver det.</p>
+        <table class="uppslag">
+            <tr><th>Vad</th><th>Lämnar webbläsaren?</th></tr>
+            <tr><td>Bokmärket och Veckoplaneraren</td><td>Nej, aldrig.</td></tr>
+            <tr><td>Mål och bedömningar</td><td>Nej, aldrig.</td></tr>
+            <tr><td>🔎 Plocka ut läxor och prov</td><td>Texten i arbetsgången och veckoplaneringen skickas till
+                Claude, som plockar ut läxorna och proven.</td></tr>
+            <tr><td>🧠 Quiz och 💬 Plugghjälp</td><td>Materialet i den läxa eller det prov du valt skickas till
+                Claude. Med <b>Är jag redo?</b> följer också checklistan, studieplanen, pluggloggen och
+                quizresultaten för just den uppgiften med.</td></tr>
+            <tr><td>Exportera</td><td>Bara till en fil på din dator. API-nyckeln följer inte med.</td></tr>
+        </table>
+        <p class="tips">Claude är Anthropics tjänst. Den nås med din egen API-nyckel direkt från webbläsaren,
+            utan någon mellanhand. Ditt lösenord till Kunskapsporten används aldrig.</p>
+    </section>
+
+    <section class="kort" id="alternativ">
+        <h2>Andra sätt att hämta</h2>
+
+        <h3>Kopiera eller ladda ner i stället för att skicka</h3>
+        <p>Rutan från bokmärket har också <b>Kopiera</b> och <b>Ladda ner</b>. Klistra in med <b>Ctrl+V</b> i
+            planeraren, eller släpp den nedladdade filen på planerarens sida. Använd det om planeraren
+            inte öppnas eller inte svarar.</p>
+
+        <h3>Lägga in bokmärket för hand</h3>
+        <p>Går det inte att dra knappen? Högerklicka på bokmärkesfältet → <b>Lägg till sida</b>. Skriv namnet
+            <i>Hämta loggbok</i> och klistra in texten nedan som webbadress.</p>
+        <button id="kopieraBokmarke" type="button">Kopiera bokmärkets adress</button>
+        <span id="bokmarkeStatus" class="tips"></span>
+
+        <h3>Som Snippet i utvecklarverktygen</h3>
+        <p>Om skolans dator spärrar bokmärken som börjar med <code>javascript:</code> kan samma kod köras som
+            Snippet. Det fungerar så länge utvecklarverktygen är påslagna.</p>
+        <ol>
+            <li>Öppna Kunskapsporten och tryck <b>Ctrl+Shift+J</b>.</li>
+            <li>Välj fliken <b>Sources</b> → <b>»</b> → <b>Snippets</b> → <b>+ New snippet</b>. Döp den till
+                <i>Kunskapsporten</i>.</li>
+            <li>Tryck <b>Kopiera koden</b>, klistra in i snippet-rutan och spara med <b>Ctrl+S</b>.
+                Klagar Chrome på inklistring? Skriv <code>allow pasting</code> och tryck Enter först.</li>
+            <li>Kör den med <b>Ctrl+Enter</b>. Samma ruta som från bokmärket dyker upp.</li>
+        </ol>
+        <button id="kopieraKod" type="button">Kopiera koden</button>
+        <span id="kodStatus" class="tips"></span>
+
+        <h3>En läxa eller ett prov i taget</h3>
+        <p>I Provplaneraren kan du också öppna en uppgift i portalen, trycka <b>Ctrl+A</b> och <b>Ctrl+C</b>
+            och klistra in den under <b>➕ Lägg till</b>. Planeraren fyller i titel, text, länkar och datum.</p>
+    </section>
+
+    <section class="kort" id="krangel">
+        <h2>Om något krånglar</h2>
+        <ul>
+            <li><b>Rutan säger "Kör bokmärket i Kunskapsporten".</b> Du stod på fel sida. Tryck
+                <b>Öppna Kunskapsporten</b> i rutan, logga in och klicka på bokmärket igen.</li>
+            <li><b>Rutan står länge på "Läser …".</b> Vänta. Efter två minuter avbryts det som inte hunnit
+                bli klart, och du får med det som lästs. Du kan också trycka <b>Avbryt</b>.</li>
+            <li><b>"Planeraren svarade inte" eller "Fliken blockerades".</b> Tryck <b>Ladda ner</b> och släpp
+                filen på planeraren.</li>
+            <li><b>Ingenting händer när du klickar på bokmärket.</b> Testa de små bokmärkena nedan, ett i
+                taget (lägg in dem för hand som ovan). Händer inget alls är <code>javascript:</code>-bokmärken
+                spärrade. Använd då Snippet.</li>
+            <li><b>Något ser konstigt ut.</b> Portalen kan ha ändrats, och då behöver bokmärket uppdateras.</li>
+        </ul>
+        <ul id="testbokmarken"></ul>
+    </section>
+
+    <script>
+        function kopiera(text, statusId) {
+            navigator.clipboard.writeText(text).then(function () {
+                document.getElementById(statusId).textContent = "Kopierat!";
+            }, function () {
+                document.getElementById(statusId).textContent = "Kunde inte kopiera.";
+            });
+        }
+        function hamta(fil) {
+            return fetch(fil, { cache: "no-cache" }).then(function (r) {
+                if (!r.ok) throw new Error(fil);
+                return r.text();
+            });
+        }
+
+        // Samma kodning som bokmarke.html och bokmarke/bygg.sh
+        hamta("bokmarke/insamlare.min.js").then(function (kod) {
+            const url = "javascript:" + kod.trim().replace(/[^A-Za-z0-9_.!~*'()=,;:\/?@&+$-]/g, encodeURIComponent);
+            document.getElementById("kopieraBokmarke").onclick = function () { kopiera(url, "bokmarkeStatus"); };
+            document.getElementById("kopieraKod").onclick = function () { kopiera(kod, "kodStatus"); };
+        });
+
+        hamta("../planeraren/skript/test-bokmarken.txt").then(function (text) {
+            const lista = document.getElementById("testbokmarken");
+            text.split("\n").filter(function (r) { return r.startsWith("javascript:"); }).forEach(function (rad, i) {
+                const li = document.createElement("li");
+                const b = document.createElement("button");
+                b.type = "button";
+                b.textContent = "Kopiera test " + (i + 1);
+                const s = document.createElement("span");
+                s.id = "test" + i;
+                s.className = "tips";
+                b.onclick = function () { kopiera(rad, s.id); };
+                const kod = document.createElement("code");
+                kod.className = "kod";
+                kod.textContent = rad;
+                li.append(b, " ", s, kod);
+                lista.append(li);
+            });
+        }).catch(function () { /* testlistan är frivillig */ });
+    </script>
+</body>
+</html>
