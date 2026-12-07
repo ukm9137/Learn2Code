@@ -484,6 +484,33 @@ code.kod {
     margin: 4px 0;
 }
 
+/* ===== Välj uppgift ===== */
+#valjDialog {
+    width: min(640px, 95vw);
+}
+
+.valj-lista {
+    list-style: none;
+    padding: 0;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+
+.valj-lista li {
+    margin: 4px 0;
+}
+
+.valj-lista button {
+    width: 100%;
+    text-align: left;
+    background: #f5f7fa;
+    color: #222;
+}
+
+.valj-lista button:hover {
+    background: var(--linje);
+}
+
 /* ===== Smal skärm ===== */
 @media (max-width: 520px) {
     .rad {

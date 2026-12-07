@@ -9,7 +9,7 @@ import { initKlistra } from "./klistra.js";
 import { oppnaQuiz } from "./quiz.js";
 import { initAI, valjUppgift } from "./ai.js";
 import { kanHamta, hamtaMaterial } from "./material.js";
-import { harKurser, hamtaKursmaterial } from "./kurser.js";
+import { harKurser, hamtaKursmaterial, kursuppgifter } from "./kurser.js";
 import { tolkaInsamling, arInsamling, importeraInsamling, plockaUtUppgifter, sidnamn } from "./portal.js";
 import { felText } from "./claude.js";
 
@@ -166,6 +166,12 @@ function ritaKort(u) {
     const quizText = "🧠 Quiz" + (senaste ? " (senast " + senaste.ratt + "/" + senaste.antal + ")" : "");
     knappar.appendChild(knapp(quizText, function () { oppnaQuiz(u); }));
     knappar.appendChild(knapp("💬 Plugghjälp", function () { valjUppgift(u.id); visaVy("ai"); }));
+    const index = (data.portal && data.portal.kursmaterial && data.portal.kursmaterial.index) || [];
+    if (index.length > 0 && !u.lankar.some(function (l) { return /\/task\/\d+/i.test(l.url); })) {
+        const valj = knapp("🔗 Välj uppgift", function () { valjUppgiftIPortalen(u); }, "sekundar");
+        valj.title = "Koppla kortet till en uppgift i portalen, så kan materialet hämtas";
+        knappar.appendChild(valj);
+    }
     if (kanHamta(u)) {
         const hamta = knapp("📥 Hämta material", async function () {
             hamta.disabled = true;
@@ -321,6 +327,47 @@ function ritaPortalKort() {
     plats.appendChild(kort);
 }
 
+// ----- Koppla ett kort till en uppgift i portalen för hand -----
+
+function valjUppgiftIPortalen(u) {
+    const dialog = document.getElementById("valjDialog");
+    const sok = document.getElementById("valjSok");
+    const lista = document.getElementById("valjLista");
+    const index = data.portal.kursmaterial.index;
+    document.getElementById("valjFor").textContent = "Kortet: " + u.titel + (u.amne ? " (" + u.amne + ")" : "");
+
+    function visa() {
+        const ord = sok.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const traffar = index.filter(function (k) {
+            const text = (k.kurs + " " + k.titel).toLowerCase();
+            return ord.every(function (w) { return text.includes(w); });
+        });
+        lista.innerHTML = "";
+        if (traffar.length === 0) lista.appendChild(el("li", "Ingen uppgift matchar. Prova färre ord.", "tips"));
+        traffar.slice(0, 80).forEach(function (k) {
+            const li = el("li");
+            li.appendChild(knapp((k.kurs ? k.kurs + ": " : "") + k.titel, function () {
+                const last = kursuppgifter().find(function (x) { return x.url.toLowerCase() === k.url.toLowerCase(); });
+                u.lankar.unshift({ url: k.url, titel: (k.kurs ? k.kurs + ": " : "") + k.titel, text: last ? last.text : "" });
+                u.quiz = [];
+                dialog.close();
+                spara();
+            }));
+            lista.appendChild(li);
+        });
+        if (traffar.length > 80) lista.appendChild(el("li", "… och " + (traffar.length - 80) + " till. Skriv fler ord.", "tips"));
+    }
+
+    // Börja med ämnet som sökord, om det ger träffar
+    const amne = (u.amne || "").split(/\s+/)[0].toLowerCase();
+    sok.value = amne && index.some(function (k) { return k.kurs.toLowerCase().includes(amne); }) ? amne : "";
+    sok.oninput = visa;
+    document.getElementById("valjStang").onclick = function () { dialog.close(); };
+    visa();
+    dialog.showModal();
+    sok.focus();
+}
+
 // ----- Kursmaterial: steg och teman i portalen -----
 
 let kursStatus = "";
@@ -339,7 +386,8 @@ async function lasKurser() {
     visaKursStatus("Läser steg och teman i portalen … rör inte portalfliken.");
     try {
         const r = await hamtaKursmaterial(visaKursStatus);
-        visaKursStatus("Klart! " + r.sidor + " sidor i stegen och temana lästa. " + r.uppgifter + " uppgifter för v. " +
+        visaKursStatus("Klart! " + r.sidor + " sidor i stegen och temana lästa" +
+            (r.hoppadeOver ? " (" + r.hoppadeOver + " fick inte plats)" : "") + ". " + r.uppgifter + " uppgifter för v. " +
             r.veckor.join(" och ") + " hittades." + (r.uppgifter ? " Tryck 🔎 Plocka ut läxor och prov." : ""));
     } catch (fel) {
         visaKursStatus("⚠️ " + fel.message);
@@ -356,7 +404,17 @@ function ritaKursdel() {
         const antal = km.kurser.reduce(function (n, k) { return n + k.uppgifter.length; }, 0);
         const lista = utfallbar({ id: "portal" }, "kurser", "📚 Kursmaterial för v. " + km.veckor.join(" och ") +
             " (" + antal + " uppgifter)");
-        if (km.lastaSidor) lista.appendChild(el("p", km.lastaSidor + " sidor i stegen och temana lästes. Här syns de som har uppgifter märkta med veckans nummer.", "tips"));
+        if (km.lastaSidor) {
+            lista.appendChild(el("p", km.lastaSidor + " sidor i stegen och temana lästes" +
+                (km.hoppadeOver ? ", " + km.hoppadeOver + " fick inte plats" : "") +
+                ". Här syns de som har uppgifter märkta med veckans nummer.", "tips"));
+        }
+        if (km.lasta) {
+            const lastaDel = el("details");
+            lastaDel.appendChild(el("summary", "Vilka sidor lästes?"));
+            lastaDel.appendChild(el("p", km.lasta.join(" · "), "tips"));
+            lista.appendChild(lastaDel);
+        }
         km.kurser.forEach(function (k) {
             const rubrik = el("p");
             rubrik.appendChild(lank(k.url, k.titel));

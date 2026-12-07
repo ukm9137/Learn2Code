@@ -147,6 +147,15 @@
         bara text om läxor och prov skickas till Claude, och bara när du använder quiz, plugghjälp eller
         <b>Plocka ut läxor och prov</b>. <a href="sa-fungerar-det.html#data">Så fungerar det</a></footer>
 
+    <!-- Välj vilken uppgift i portalen ett kort hör till -->
+    <dialog id="valjDialog">
+        <h2>🔗 Välj uppgift i portalen</h2>
+        <p class="tips" id="valjFor"></p>
+        <input id="valjSok" type="search" placeholder="Sök på rubrik eller ämne…" autocomplete="off">
+        <ul id="valjLista" class="valj-lista"></ul>
+        <button id="valjStang" class="sekundar">Stäng</button>
+    </dialog>
+
     <!-- Quiz visas ovanpå allt annat -->
     <dialog id="quizDialog">
         <div id="quizInnehall"></div>

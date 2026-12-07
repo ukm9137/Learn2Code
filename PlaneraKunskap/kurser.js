@@ -8,8 +8,10 @@ import { data, spara } from "./data.js";
 import { htmlTillText, lankarIHtml } from "./portal.js";
 import { begarManga } from "./material.js";
 
-const MAX_KURSER = 15;      // sidor från menyn
-const MAX_SIDOR = 40;       // sidor från menyn och deras flikar tillsammans
+const MAX_KURSER = 25;      // sidor från menyn
+const MAX_SIDOR = 70;       // sidor från menyn och deras flikar tillsammans
+// Flikar som bara har ordlistor och grammatik, inga uppgifter
+const ONODIGA_FLIKAR = /^(begreppslista|ordbank|minigrammatik|ordlista)$/i;
 const MAX_UPPGIFTER = 15;
 const KURS_TECKEN = 6000;
 const UPPGIFT_TECKEN = 15000;
@@ -100,17 +102,32 @@ export async function hamtaKursmaterial(visa) {
     });
 
     // 2. Flikarna i dem (t.ex. Teknik, Historia, 2C), som inte redan lästs
-    const flikar = [];
+    const perKurs = new Map();
     forsta.forEach(function (s) {
         const kursnamn = htmlTillText(s.html).split("\n")[0] || "";
         lankarIHtml(s.html).forEach(function (l) {
             // Bara flikar i samma steg eller tema (stegsidor länkar också till andra steg)
             if (!arFlik(l.url) || kursId(l.url) !== kursId(s.url) || sett.has(nyckel(l.url))) return;
+            if (ONODIGA_FLIKAR.test(l.titel.trim())) return;
             sett.add(nyckel(l.url));
-            flikar.push({ url: l.url, titel: (kursnamn ? kursnamn + " – " : "") + l.titel });
+            if (!perKurs.has(kursId(s.url))) perKurs.set(kursId(s.url), []);
+            perKurs.get(kursId(s.url)).push({ url: l.url, titel: (kursnamn ? kursnamn + " – " : "") + l.titel });
         });
     });
-    const andra = await begarManga(flikar.slice(0, MAX_SIDOR - forsta.length).map(function (f) { return f.url; }),
+    // Turas om mellan kurserna, så att alla kurser hinner läsas om taket nås
+    const flikar = [];
+    for (let i = 0, fler = true; fler; i++) {
+        fler = false;
+        perKurs.forEach(function (lista) {
+            if (lista[i]) {
+                flikar.push(lista[i]);
+                fler = true;
+            }
+        });
+    }
+    const plats = Math.max(0, MAX_SIDOR - forsta.length);
+    const hoppadeOver = flikar.length - Math.min(plats, flikar.length) + Math.max(0, lista.length - MAX_KURSER);
+    const andra = await begarManga(flikar.slice(0, plats).map(function (f) { return f.url; }),
         function (klara, totalt) { visa("Läser flikarna i stegen och temana … " + klara + " av " + totalt); });
 
     // 3. Veckans uppgifter i "Lärandemål och uppgifter"
@@ -156,12 +173,14 @@ export async function hamtaKursmaterial(visa) {
         hamtad: new Date().toISOString(),
         veckor: veckor,
         lastaSidor: resultat.length,
+        lasta: resultat.map(function (k) { return k.titel; }),
+        hoppadeOver: hoppadeOver,
         kurser: medUppgifter,
         index: index.slice(0, 1500)
     };
     fyllKortMedKursmaterial();
     spara();
-    return { sidor: resultat.length, kurser: medUppgifter.length, uppgifter: uppgiftssidor.length, veckor: veckor };
+    return { sidor: resultat.length, hoppadeOver: hoppadeOver, kurser: medUppgifter.length, uppgifter: uppgiftssidor.length, veckor: veckor };
 }
 
 // Alla lästa uppgifter i kurserna, med kursens namn
