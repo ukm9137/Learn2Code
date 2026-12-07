@@ -207,12 +207,15 @@ function ord(text) {
 
 // Den uppgift i portalen vars rubrik bäst stämmer med kortets titel, eller null.
 // Kräver att nästan alla ord i den kortare rubriken finns i den längre.
-export function hittaKursuppgift(titel, index) {
+// Uppgifter märkta med andra veckor än veckorna (t.ex. "Ws v.21") räknas inte.
+export function hittaKursuppgift(titel, index, veckor = aktuellaVeckor()) {
     const a = ord(titel);
     if (a.length === 0) return null;
     let basta = null;
     let bastaPoang = 0;
     index.forEach(function (k) {
+        const egna = veckorIRubrik(k.titel);
+        if (egna.length > 0 && !egna.some(function (v) { return veckor.includes(v); })) return;
         const b = ord(k.titel);
         if (b.length === 0) return;
         const kort = a.length <= b.length ? a : b;
@@ -235,13 +238,26 @@ export function fyllKortMedKursmaterial() {
     const lasta = kursuppgifter();
     const km = data.portal && data.portal.kursmaterial;
     const index = (km && km.index) || [];
+    const veckor = (km && km.veckor) || aktuellaVeckor();
     data.uppgifter.forEach(function (u) {
+        // Ta bort kopplingar som planeraren gjort själv till uppgifter för andra veckor
+        // (inte länkar som eleven valt eller som kom från arbetsgången med text)
+        const fore = u.lankar.length;
+        u.lankar = u.lankar.filter(function (l) {
+            if (l.vald || l.text) return true;
+            const k = index.find(function (x) { return nyckel(x.url) === nyckel(l.url); });
+            if (!k || !(l.auto || l.titel.endsWith(k.titel))) return true;
+            const egna = veckorIRubrik(k.titel);
+            return egna.length === 0 || egna.some(function (v) { return veckor.includes(v); });
+        });
+        if (u.lankar.length !== fore) andrat = true;
+
         // Kort utan länk till en uppgift i portalen: leta upp uppgiften på rubriken
         const harUppgiftslank = u.lankar.some(function (l) { return /\/task\/\d+/i.test(l.url); });
         if (!harUppgiftslank && index.length > 0) {
-            const k = hittaKursuppgift(u.titel, index);
+            const k = hittaKursuppgift(u.titel, index, veckor);
             if (k) {
-                u.lankar.unshift({ url: k.url, titel: (k.kurs ? k.kurs + ": " : "") + k.titel, text: "" });
+                u.lankar.unshift({ url: k.url, titel: (k.kurs ? k.kurs + ": " : "") + k.titel, text: "", auto: true });
                 andrat = true;
             }
         }

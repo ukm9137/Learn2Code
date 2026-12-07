@@ -9,7 +9,7 @@ import { initKlistra } from "./klistra.js";
 import { oppnaQuiz } from "./quiz.js";
 import { initAI, valjUppgift } from "./ai.js";
 import { kanHamta, hamtaMaterial } from "./material.js";
-import { harKurser, hamtaKursmaterial, kursuppgifter } from "./kurser.js";
+import { harKurser, hamtaKursmaterial, kursuppgifter, fyllKortMedKursmaterial } from "./kurser.js";
 import { tolkaInsamling, arInsamling, importeraInsamling, plockaUtUppgifter, sidnamn } from "./portal.js";
 import { felText } from "./claude.js";
 
@@ -98,7 +98,18 @@ function ritaKort(u) {
 
     // --- Rubrik ---
     const topp = el("div", null, "kort-topp");
-    topp.appendChild(el("span", u.typ === "prov" ? "🎯 PROV" : "📘 Läxa", "etikett"));
+    // Etiketten är en knapp: ett klick byter mellan läxa och prov
+    const typKnapp = el("button", (u.typ === "prov" ? "🎯 PROV" : "📘 Läxa") + " ⇄", "etikett typ-knapp");
+    typKnapp.type = "button";
+    typKnapp.title = u.typ === "prov" ? "Byt till läxa" : "Byt till prov";
+    typKnapp.onclick = function () {
+        u.typ = u.typ === "prov" ? "läxa" : "prov";
+        u.checklista = {};
+        if (u.typ === "prov") skapaPlanForProv(u);
+        else u.plan = [];
+        spara();
+    };
+    topp.appendChild(typKnapp);
     if (u.amne) topp.appendChild(el("span", u.amne, "amne"));
     topp.appendChild(el("span", snyggtDatum(u.datum), "kort-datum"));
     kort.appendChild(topp);
@@ -348,7 +359,7 @@ function valjUppgiftIPortalen(u) {
             const li = el("li");
             li.appendChild(knapp((k.kurs ? k.kurs + ": " : "") + k.titel, function () {
                 const last = kursuppgifter().find(function (x) { return x.url.toLowerCase() === k.url.toLowerCase(); });
-                u.lankar.unshift({ url: k.url, titel: (k.kurs ? k.kurs + ": " : "") + k.titel, text: last ? last.text : "" });
+                u.lankar.unshift({ url: k.url, titel: (k.kurs ? k.kurs + ": " : "") + k.titel, text: last ? last.text : "", vald: true });
                 u.quiz = [];
                 dialog.close();
                 spara();
@@ -741,6 +752,8 @@ function uppdateraAmnen() {
 // ===================== STARTA =====================
 
 ladda();
+// Rätta kopplingar mellan kort och kursuppgifter (t.ex. efter en ny version av planeraren)
+if (data.portal && data.portal.kursmaterial && fyllKortMedKursmaterial()) spara();
 // Studieplanerna räknas om varje dag, så att de börjar från idag
 data.uppgifter.forEach(function (u) {
     if (u.typ === "prov" && u.datum >= idag()) skapaPlanForProv(u);
