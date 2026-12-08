@@ -8,7 +8,7 @@ const NYCKEL = "provplanerare-v2";
 // All data i programmet. Andra filer läser och ändrar i det här objektet.
 export const data = {
     uppgifter: [],
-    installningar: { apiNyckel: "" },
+    installningar: { apiNyckel: "", doljNamn: "" },
     portal: null // det senaste som hämtats med bokmärket från Kunskapsporten
 };
 
@@ -39,7 +39,7 @@ export function ladda() {
     if (sparat) {
         const inlast = JSON.parse(sparat);
         data.uppgifter = (inlast.uppgifter || []).map(fyllIUppgift);
-        data.installningar = Object.assign({ apiNyckel: "" }, inlast.installningar);
+        data.installningar = Object.assign({ apiNyckel: "", doljNamn: "" }, inlast.installningar);
         data.portal = inlast.portal || null;
     } else {
         flyttaGammalData();
