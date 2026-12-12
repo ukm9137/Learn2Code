@@ -141,7 +141,13 @@ function visaVeckoplanering() {
       el('span', { class: 'liten' }, `${a.klara} av ${a.totalt}`)))))));
 }
 
+// Målen är alltid hopfällda: när sidan ritas, och när fliken lämnas.
+const malRuta = $('malRuta');
+document.addEventListener('visibilitychange', () => { if (document.hidden) malRuta.open = false; });
+window.addEventListener('pagehide', () => { malRuta.open = false; });
+
 function visaMal() {
+  malRuta.open = false;
   if (!modell.mal.length) {
     $('mal').replaceChildren(el('p', { class: 'tom' }, 'Inga mål inlästa.'));
     return;

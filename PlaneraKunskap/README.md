@@ -25,7 +25,7 @@ Quiz, plugghjälp och **Plocka ut läxor och prov** använder Claude från Anthr
 
 Nyckeln sparas bara i din webbläsare och följer inte med när du exporterar.
 
-**Vad lämnar webbläsaren?** Inget personligt. Loggboken, målen och bedömningarna sparas bara i webbläsaren. Det enda som skickas till Claude är text om läxor och prov, och bara när du använder quiz, plugghjälp eller **Plocka ut läxor och prov**. Se [Så fungerar det](sa-fungerar-det.html#data). Använd planeraren bara på en dator som du själv använder. Den som kommer åt webbläsaren kommer också åt nyckeln.
+**Vad lämnar webbläsaren?** Inget personligt. Loggboken, målen och bedömningarna sparas bara i webbläsaren. Det enda som skickas till Claude är text om läxor och prov, och bara när du använder quiz, plugghjälp eller **Plocka ut läxor och prov**. Före varje anrop byts namnen under **Inställningar → Skydda ditt namn**, alla länkar, id:n, e-postadresser och personnummer ut mot platshållare (`maskera.js`), och sätts tillbaka i svaret. Se [Så fungerar det](sa-fungerar-det.html#data). Använd planeraren bara på en dator som du själv använder. Den som kommer åt webbläsaren kommer också åt nyckeln.
 
 Planeraren använder Claude Haiku 5.5, den billigaste modellen. Ett quiz kostar ungefär en fjärdedels cent och en fråga i plugghjälpen ännu mindre, så några dollar i krediter räcker mycket länge. Claude Pro-abonnemanget går inte att använda här: API:t har ett eget konto och egna krediter i Console.
 
@@ -41,6 +41,7 @@ Planeraren använder Claude Haiku 5.5, den billigaste modellen. Ett quiz kostar 
 | `quiz.js` | Gör och rättar quiz |
 | `ai.js` | Plugghjälpen (chatten) och inställningarna |
 | `claude.js` | Alla anrop till Claude |
+| `maskera.js` | Tar bort namn, länkar och id:n innan något skickas till Claude |
 | `kurser.js` | Läser elevens steg och teman i portalen och veckans uppgifter i dem |
 | `material.js` | Hämtar text från uppgiftssidorna i portalen via bokmärkets flik |
 | `portal.js` | Tar emot det bokmärket hämtat och plockar ut läxor och prov |

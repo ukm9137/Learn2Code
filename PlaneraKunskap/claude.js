@@ -1,6 +1,7 @@
 // ===== claude.js =====
 // Alla anrop till Claude (AI:n från Anthropic) görs här.
 // Anropen går direkt från webbläsaren till Anthropic med elevens egen API-nyckel.
+// Före varje anrop tas namn, länkar och id:n bort ur texten (maskera.js).
 
 import Anthropic, {
     AuthenticationError,
@@ -12,6 +13,7 @@ import Anthropic, {
     APIError
 } from "./vendor/anthropic.mjs";
 import { data } from "./data.js";
+import { skapaMaskering, maskeraAnrop, tolkaNamnlista } from "./maskera.js";
 
 // Claude Haiku 5.5 är den billigaste modellen (ungefär 0,10 / 0,50 dollar per miljon tokens in/ut)
 // och räcker gott för sammanfattningar, quiz och att plocka ut läxor.
@@ -42,12 +44,17 @@ export async function fragaClaude({ system, messages, effort = "low", format }) 
     const outputConfig = { effort: effort };
     if (format) outputConfig.format = { type: "json_schema", schema: format };
 
+    // Namn, länkar och id:n byts mot platshållare innan något lämnar webbläsaren
+    // och sätts tillbaka i svaret (se maskera.js).
+    const maskering = skapaMaskering(tolkaNamnlista(data.installningar.doljNamn));
+    const maskerat = maskeraAnrop(maskering, { system: system, messages: messages });
+
     const svar = await klient().messages.create({
         model: MODELL,
         max_tokens: 16000,
         output_config: outputConfig,
-        system: system,
-        messages: messages
+        system: maskerat.system,
+        messages: maskerat.messages
     });
 
     if (svar.stop_reason === "refusal") {
@@ -57,10 +64,10 @@ export async function fragaClaude({ system, messages, effort = "low", format }) 
         throw new Error("Svaret blev för långt och klipptes av. Be om ett kortare svar.");
     }
 
-    return svar.content
+    return maskering.aterstall(svar.content
         .filter(function (block) { return block.type === "text"; })
         .map(function (block) { return block.text; })
-        .join("");
+        .join(""));
 }
 
 // Kollar att nyckeln fungerar och att skolans nätverk släpper fram anropet.
