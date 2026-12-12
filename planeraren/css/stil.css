@@ -137,3 +137,13 @@ pre { overflow: auto; max-height: 400px; font-size: .8rem; }
   .framsteg li { grid-template-columns: 1fr 4.5em; }
   .framsteg progress { grid-column: 1 / -1; }
 }
+
+.las { margin: 4px 0 0; font-weight: 600; color: var(--bra); }
+.hopfallbar > summary { list-style: none; display: flex; align-items: baseline; gap: 12px; }
+.hopfallbar > summary::-webkit-details-marker { display: none; }
+.hopfallbar > summary h2 { margin: 0; }
+.hopfallbar > summary::before { content: "▸"; color: var(--bla); }
+.hopfallbar[open] > summary::before { content: "▾"; }
+.hopfallbar[open] > summary { margin-bottom: 12px; }
+.hopfallbar[open] .visa-text { display: none; }
+.visa-text { color: var(--bla); font-size: .9rem; }

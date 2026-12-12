@@ -2,6 +2,7 @@
 <html lang="sv">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Veckoläget</title>
   <link rel="stylesheet" href="css/stil.css">
@@ -9,6 +10,7 @@
 <body>
   <header>
     <h1>📅 Veckoläget</h1>
+    <p class="las">🔒 Bara du ser det här. Inget ligger på internet.</p>
     <p class="ingress">Samlar veckans uppgifter, dina mål och lärarnas återkoppling på ett ställe. <a href="sa-gor-du.html">Så gör du</a> · <a href="../PlaneraKunskap/bokmarke.html">Installera bokmärket</a> · <a href="../PlaneraKunskap/sa-fungerar-det.html">Så fungerar det</a></p>
   </header>
 
@@ -50,10 +52,10 @@
         <div id="veckoplanering"></div>
       </div>
 
-      <div class="kort">
-        <h2>Mina mål</h2>
+      <details class="kort hopfallbar" id="malRuta">
+        <summary><h2>Mina mål</h2> <span class="visa-text">Tryck för att visa</span></summary>
         <div id="mal"></div>
-      </div>
+      </details>
 
       <div class="kort">
         <h2>Senaste återkoppling</h2>
