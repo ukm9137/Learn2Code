@@ -131,7 +131,6 @@ summary { cursor: pointer; }
 .forklaring dd { margin: 4px 0 0 0; }
 .forklaring ul { list-style: none; padding: 0; }
 .forklaring li { margin: 4px 0; }
-pre { overflow: auto; max-height: 400px; font-size: .8rem; }
 
 @media (max-width: 600px) {
   .framsteg li { grid-template-columns: 1fr 4.5em; }

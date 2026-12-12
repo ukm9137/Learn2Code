@@ -86,7 +86,6 @@ function visa() {
   visaVeckoplanering();
   visaMal();
   visaBedomningar();
-  $('ra').textContent = JSON.stringify(modell, null, 2);
 }
 
 function visaVeckor() {
