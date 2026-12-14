@@ -24,7 +24,7 @@ const lank = (l) => {
   return url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, l.text || 'Länk') : l.text;
 };
 
-const SIGNAL = { 1: ['bra', 'Går bra'], 0: ['neutral', 'Info'], [-1]: ['obs', 'Behöver jobbas med'] };
+const SIGNAL = { 1: ['bra', 'Går bra'], 0: ['neutral', 'Läs själv'], [-1]: ['obs', 'Behöver jobbas med'] };
 const RELATION = { over: 'Över målet', 'i-linje': 'I linje med målet', under: 'Under målet' };
 
 let modell = null;
@@ -166,14 +166,20 @@ function visaBedomningar() {
   }
   $('bedomningar').replaceChildren(el('ul', { class: 'bedomningar' }, modell.bedomningar.map((b) => {
     const [klass, ord] = SIGNAL[b.signal] || SIGNAL[0];
+    // Målnivån: lärarens egna ord om målet går före den grova signalen.
+    const malniva = b.relationTillMal ? RELATION[b.relationTillMal] : ord;
+    const steg = b.nastaSteg || [];
     return el('li', { class: `signal-${klass}` },
       el('div', { class: 'rad' },
         el('span', { class: 'datum' }, b.datum || ''),
         el('strong', {}, b.amne),
-        el('span', { class: `markor ${klass}`, title: ord }, ord),
+        b.insats === 'bra' ? el('span', { class: 'etikett insats', title: 'Läraren berömmer din insats' }, '👍 Bra insats') : null,
+        el('span', { class: `markor ${klass}`, title: 'Nivå jämfört med ditt mål' }, malniva),
         b.poang ? el('span', { class: 'etikett' }, `${b.poang.fatt}/${b.poang.max} p`) : null,
-        b.relationTillMal ? el('span', { class: 'etikett' }, RELATION[b.relationTillMal]) : null,
         b.missadDeadline ? el('span', { class: 'etikett obs' }, 'Missad deadline') : null),
+      steg.length
+        ? el('div', { class: 'nasta-steg' }, el('strong', {}, 'Nästa steg:'), el('ul', {}, steg.map((t) => el('li', {}, t))))
+        : null,
       el('details', {}, el('summary', {}, b.rubrik || 'Visa text'), el('p', { class: 'brodtext' }, b.text)));
   })));
 }

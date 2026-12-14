@@ -146,3 +146,8 @@ summary { cursor: pointer; }
 .hopfallbar[open] > summary { margin-bottom: 12px; }
 .hopfallbar[open] .visa-text { display: none; }
 .visa-text { color: var(--bla); font-size: .9rem; }
+
+.etikett.insats { background: #e6f4ea; }
+.nasta-steg { margin: 8px 0 4px; padding: 8px 12px; background: #fffbea; border-radius: 8px; }
+.nasta-steg ul { margin: 4px 0 0; padding-left: 1.2em; }
+.nasta-steg li { margin: 2px 0; }
