@@ -5,7 +5,7 @@ import { las, parseHtml } from './hjalp.js';
 import { tolka } from '../planeraren/js/tolkning/index.js';
 import { tolkaArbetsgang, tolkaVeckoplanering } from '../planeraren/js/tolkning/arbetsgang.js';
 import { tolkaMal } from '../planeraren/js/tolkning/mal.js';
-import { tolkaBedomningar, hittaPoang, relationTillMal } from '../planeraren/js/tolkning/bedomningar.js';
+import { tolkaBedomningar, hittaPoang, relationTillMal, insats, nastaSteg } from '../planeraren/js/tolkning/bedomningar.js';
 import { normaliseraAmne, tolkaVecka, isoVecka } from '../planeraren/js/text.js';
 
 const nu = new Date('2027-03-10T12:00:00');
@@ -96,6 +96,14 @@ test('relation till målet läses ur lärarens text', () => {
   assert.equal(relationTillMal('I nivå över terminsmål på provet.'), 'over');
   assert.equal(relationTillMal('Detta är i linje med ditt mål.'), 'i-linje');
   assert.equal(relationTillMal('Bra jobbat!'), null);
+  // "inte" långt före "i fas med" i samma mening
+  assert.equal(relationTillMal('Bra jobbat! Du har dock inte visat på kunskaper i fas med ditt terminsmål.'), 'under');
+  assert.equal(relationTillMal('Du har ännu inte nått en nivå i linje med ditt mål.'), 'under');
+  assert.equal(relationTillMal('Du visar inte kunskaper över ditt terminsmål.'), null);
+  // "inte" i en annan mening påverkar inte
+  assert.equal(relationTillMal('Glöm inte läxan. Detta är i linje med ditt mål.'), 'i-linje');
+  // en mening under och en i linje: under vinner
+  assert.equal(relationTillMal('Delprov 1 är i linje med ditt mål.\nDelprov 2 ligger under ditt terminsmål.'), 'under');
 });
 
 test('bedömningar: datum, vecka, poäng, steg och signal', () => {
@@ -159,4 +167,38 @@ test('tolka(): ren HTML och felaktig text', () => {
   assert.equal(m.mal.length, 3);
   assert.throws(() => tolka('bara lite text', { parseHtml, nu }), /Kände inte igen/);
   assert.throws(() => tolka('   ', { parseHtml, nu }), /inget att läsa in/);
+});
+
+test('insats: beröm är skilt från nivån mot målet', () => {
+  const t = 'Bra jobbat! Du har dock inte visat kunskaper i fas med ditt terminsmål.';
+  assert.equal(insats(t.split('\n')), 'bra');
+  assert.equal(relationTillMal(t), 'under');
+  assert.equal(insats(['+ Tydlig struktur.', '- Fler exempel.']), 'bra');
+  assert.equal(insats(['Detta gör du bra:', '- Du svarar på alla frågor.']), 'bra');
+  assert.equal(insats(['Du har inte lämnat in uppgiften.']), null);
+});
+
+test('nästa steg: rubriker, listor, plus/minus och enskilda meningar', () => {
+  assert.deepEqual(nastaSteg('Prov om vulkaner\n\nDetta gör du bra:\n- Du använder begreppen.\n\nDetta kan du utveckla:\n- Förklara orsaker.\n- Ge exempel.\n\nTerminsbetyg: C'),
+    ['Förklara orsaker.', 'Ge exempel.']);
+  assert.deepEqual(nastaSteg('Novell\n+ Bra miljöbeskrivning.\n- Läs igenom texten en gång till.\nDetta är i linje med ditt mål.'),
+    ['Läs igenom texten en gång till.']);
+  assert.deepEqual(nastaSteg('Bra jobbat! Du har dock inte visat kunskaper i fas med ditt terminsmål.\n\nFör att nå högre nivå kan du utveckla dina svar mer.'),
+    ['För att nå högre nivå kan du utveckla dina svar mer.']);
+  assert.deepEqual(nastaSteg('Bra kämpat! Glöm inte att repetera glosorna. Lycka till!'), ['Glöm inte att repetera glosorna.']);
+  assert.deepEqual(nastaSteg('Tips inför nästa kurs!\nPlanera tiden bättre.\n\nHa ett fint lov!'), ['Planera tiden bättre.']);
+  assert.deepEqual(nastaSteg('Inför provet ska du öva på dessa sidor\n\n10-12 bråk\n14-15 procent\n\nLycka till!'),
+    ['Inför provet ska du öva på dessa sidor', '10-12 bråk', '14-15 procent']);
+  assert.deepEqual(nastaSteg('Hörförståelse: 14/14'), []);
+});
+
+test('bedömningen får insats, målnivå och nästa steg', () => {
+  const html = '<ul class="latest-assessments"><li><span class="assessment-date">2027-03-12</span><h5><strong>Historia</strong></h5>' +
+    '<p>Vikingatiden: <br> Bra jobbat! Du har dock inte visat på kunskaper i fas med ditt terminsmål. <br><br>' +
+    ' För att nå högre nivå kan du tänka på att utveckla dina svar. <br></p></li></ul>';
+  const [b] = tolkaBedomningar(parseHtml(html));
+  assert.equal(b.insats, 'bra');
+  assert.equal(b.relationTillMal, 'under');
+  assert.equal(b.signal, -1);
+  assert.deepEqual(b.nastaSteg, ['För att nå högre nivå kan du tänka på att utveckla dina svar.']);
 });

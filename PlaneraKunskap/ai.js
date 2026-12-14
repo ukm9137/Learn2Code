@@ -3,6 +3,7 @@
 
 import { data, spara, hittaUppgift, materialText, snyggtDatum, dagarKvar, CHECKLISTA } from "./data.js";
 import { fragaClaude, felText, harNyckel, testaAnslutning } from "./claude.js";
+import { tolkaNamnlista } from "./maskera.js";
 
 const valj = document.getElementById("aiUppgift");
 const chatt = document.getElementById("chatt");
@@ -197,6 +198,19 @@ function initInstallningar() {
         spara();
         status.textContent = "Nyckeln är borttagen.";
         nyttSamtal();
+    };
+
+    const namnFalt = document.getElementById("doljNamn");
+    const namnStatus = document.getElementById("namnStatus");
+    namnFalt.value = data.installningar.doljNamn || "";
+    namnStatus.textContent = namnFalt.value.trim() ? "" : "Tips: skriv ditt namn här innan du använder AI:n.";
+    document.getElementById("sparaNamn").onclick = function () {
+        data.installningar.doljNamn = namnFalt.value;
+        spara();
+        const antal = tolkaNamnlista(namnFalt.value).length;
+        namnStatus.textContent = antal
+            ? "Sparat. " + antal + " namn skickas aldrig till Claude."
+            : "Inga namn sparade.";
     };
 
     document.getElementById("testaAnslutning").onclick = async function () {

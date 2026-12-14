@@ -67,6 +67,14 @@ export function granska(filnamn, innehall, ord = []) {
   return fynd;
 }
 
+/**
+ * Avsändaradressen i en commit blir offentlig på GitHub. Bara anonyma adresser tillåts,
+ * t.ex. GitHubs <id>+<namn>@users.noreply.github.com.
+ */
+export function tillatenAvsandare(epost) {
+  return /@users\.noreply\.github\.com$/i.test(epost) || /^noreply@(anthropic|github)\.com$/i.test(epost);
+}
+
 const git = (...arg) => execFileSync('git', arg, { cwd: ROT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 /** Granskar alla spårade filer, eller bara det som är köat för commit. */
@@ -92,6 +100,18 @@ export function granskaRepo({ staged = false, ord = lasForbjudnaOrd() } = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const staged = process.argv.includes('--staged');
   const { filer, ord, fynd } = granskaRepo({ staged });
+  if (staged) {
+    const m = /<([^>]*)>/.exec(git('var', 'GIT_AUTHOR_IDENT'));
+    const epost = m ? m[1] : '';
+    if (!tillatenAvsandare(epost)) {
+      fynd.push({
+        filnamn: '(commitens avsändare)',
+        rad: 0,
+        regel: 'e-postadressen syns offentligt på GitHub. Använd GitHubs anonyma adress: ' +
+          'git config user.email "<id>+<användarnamn>@users.noreply.github.com" (finns under github.com/settings/emails)'
+      });
+    }
+  }
   if (!ord) {
     console.warn('Obs: data/forbjudna-ord.txt saknas eller är tom – bara de allmänna mönstren kontrolleras.');
   }

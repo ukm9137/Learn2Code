@@ -131,9 +131,23 @@ summary { cursor: pointer; }
 .forklaring dd { margin: 4px 0 0 0; }
 .forklaring ul { list-style: none; padding: 0; }
 .forklaring li { margin: 4px 0; }
-pre { overflow: auto; max-height: 400px; font-size: .8rem; }
 
 @media (max-width: 600px) {
   .framsteg li { grid-template-columns: 1fr 4.5em; }
   .framsteg progress { grid-column: 1 / -1; }
 }
+
+.las { margin: 4px 0 0; font-weight: 600; color: var(--bra); }
+.hopfallbar > summary { list-style: none; display: flex; align-items: baseline; gap: 12px; }
+.hopfallbar > summary::-webkit-details-marker { display: none; }
+.hopfallbar > summary h2 { margin: 0; }
+.hopfallbar > summary::before { content: "▸"; color: var(--bla); }
+.hopfallbar[open] > summary::before { content: "▾"; }
+.hopfallbar[open] > summary { margin-bottom: 12px; }
+.hopfallbar[open] .visa-text { display: none; }
+.visa-text { color: var(--bla); font-size: .9rem; }
+
+.etikett.insats { background: #e6f4ea; }
+.nasta-steg { margin: 8px 0 4px; padding: 8px 12px; background: #fffbea; border-radius: 8px; }
+.nasta-steg ul { margin: 4px 0 0; padding-left: 1.2em; }
+.nasta-steg li { margin: 2px 0; }

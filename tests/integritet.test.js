@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { granska, granskaRepo } from '../verktyg/integritetskontroll.js';
+import { granska, granskaRepo, tillatenAvsandare } from '../verktyg/integritetskontroll.js';
 
 const regler = (fynd) => fynd.map((f) => f.regel);
 
@@ -40,4 +40,12 @@ try { execFileSync('git', ['rev-parse', '--is-inside-work-tree'], { stdio: 'igno
 test('repot innehåller inga personuppgifter', { skip: iGit ? false : 'inte ett git-repo' }, () => {
   const { fynd } = granskaRepo();
   assert.deepEqual(fynd.map((f) => `${f.filnamn}:${f.rad} ${f.regel}`), []);
+});
+
+test('bara anonyma avsändaradresser tillåts i commits', () => {
+  assert.ok(tillatenAvsandare(['12345+elev', 'users.noreply.github.com'].join('@')));
+  assert.ok(tillatenAvsandare('noreply@anthropic.com'));
+  assert.ok(tillatenAvsandare(['noreply', 'github.com'].join('@')));
+  assert.ok(!tillatenAvsandare(['elev', 'skolan.se'].join('@')));
+  assert.ok(!tillatenAvsandare(''));
 });

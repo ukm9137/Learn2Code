@@ -2,6 +2,7 @@
 <html lang="sv">
 <head>
     <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Provplanerare</title>
     <link rel="stylesheet" href="style.css">
@@ -140,6 +141,20 @@
                 <button id="raderaNyckel" class="sekundar">Ta bort nyckel</button>
             </div>
             <p id="anslutningsStatus"></p>
+        </section>
+        <section class="kort">
+            <h2>Skydda ditt namn</h2>
+            <p class="tips">Innan något skickas till Claude byts namnen här, alla länkar och portalens id:n
+                ut mot platshållare som <b>[NAMN-1]</b> och <b>[LÄNK-1]</b>. Claude ser aldrig de riktiga
+                uppgifterna, och planeraren sätter tillbaka dem i svaret. Skriv ditt förnamn och hela namnet,
+                och gärna namn på syskon eller lärare som står i loggboken. Ett namn per rad.</p>
+            <label>Namn som aldrig skickas till Claude
+                <textarea id="doljNamn" rows="3" placeholder="Förnamn&#10;Förnamn Efternamn" autocomplete="off"></textarea>
+            </label>
+            <div class="rad knapprad">
+                <button id="sparaNamn">Spara namn</button>
+            </div>
+            <p id="namnStatus"></p>
         </section>
     </main>
 
