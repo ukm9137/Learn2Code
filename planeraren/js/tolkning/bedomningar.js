@@ -24,12 +24,34 @@ export function hittaPoang(t) {
   };
 }
 
-/** Hur resultatet förhåller sig till elevens mål enligt lärarens text. */
-export function relationTillMal(t) {
-  if (/inte i fas med ditt (termins)?mål|under (i )?ditt (termins)?mål|för att nå ditt (termins)?mål behöver/i.test(t)) return 'under';
-  if (/över (ditt )?(termins)?mål/i.test(t)) return 'over';
-  if (/i linje med ditt (termins)?mål|i fas med ditt (termins)?mål|i nivå med ditt (termins)?mål/i.test(t)) return 'i-linje';
+const MAL = '(?:ditt|dina|ert)\\s+(?:termins|slut)?mål';
+const NEKAN = /\b(?:inte|ej|icke)\b/i;
+
+/** Relationen till målet i en enda mening. */
+function relationIMening(m) {
+  if (new RegExp('under\\s+(?:i\\s+)?' + MAL, 'i').test(m)) return 'under';
+  if (new RegExp('för att nå\\s+' + MAL + '\\s+behöver', 'i').test(m)) return 'under';
+  // "i fas med ditt terminsmål" – men "inte … i fas med ditt terminsmål" betyder under.
+  const iLinje = new RegExp('i\\s+(?:fas|linje|nivå)\\s+med\\s+' + MAL, 'i').exec(m);
+  if (iLinje) return NEKAN.test(m.slice(0, iLinje.index)) ? 'under' : 'i-linje';
+  const over = new RegExp('över\\s+(?:ditt\\s+)?(?:termins|slut)?mål', 'i').exec(m);
+  if (over) return NEKAN.test(m.slice(0, over.index)) ? null : 'over';
   return null;
+}
+
+/**
+ * Hur resultatet förhåller sig till elevens mål enligt lärarens text.
+ * Varje mening läses för sig, så att ett "inte" längre fram i meningen räknas.
+ * Säger någon mening "under" vinner det, eftersom det är det eleven behöver se.
+ */
+export function relationTillMal(t) {
+  let svar = null;
+  for (const mening of String(t || '').split(/(?<=[.!?])\s+|\n+/)) {
+    const r = relationIMening(mening);
+    if (r === 'under') return 'under';
+    if (r && !svar) svar = r;
+  }
+  return svar;
 }
 
 /** Bokstavsnivåer i texten, t.ex. "Kartkunskap: A". */

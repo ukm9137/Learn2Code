@@ -96,6 +96,14 @@ test('relation till målet läses ur lärarens text', () => {
   assert.equal(relationTillMal('I nivå över terminsmål på provet.'), 'over');
   assert.equal(relationTillMal('Detta är i linje med ditt mål.'), 'i-linje');
   assert.equal(relationTillMal('Bra jobbat!'), null);
+  // "inte" långt före "i fas med" i samma mening
+  assert.equal(relationTillMal('Bra jobbat! Du har dock inte visat på kunskaper i fas med ditt terminsmål.'), 'under');
+  assert.equal(relationTillMal('Du har ännu inte nått en nivå i linje med ditt mål.'), 'under');
+  assert.equal(relationTillMal('Du visar inte kunskaper över ditt terminsmål.'), null);
+  // "inte" i en annan mening påverkar inte
+  assert.equal(relationTillMal('Glöm inte läxan. Detta är i linje med ditt mål.'), 'i-linje');
+  // en mening under och en i linje: under vinner
+  assert.equal(relationTillMal('Delprov 1 är i linje med ditt mål.\nDelprov 2 ligger under ditt terminsmål.'), 'under');
 });
 
 test('bedömningar: datum, vecka, poäng, steg och signal', () => {
